@@ -22,8 +22,6 @@ website:
         text: Now
       - href: about.qmd
         text: About
-      - href: files/resume.pdf
-        text: Resume
       - href: pages/project/index.qmd
         text: NYC Airbnb Project
 

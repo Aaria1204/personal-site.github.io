@@ -1,5 +1,5 @@
 ---
-title: "YOUR PROJECT TITLE"
+title: "Did NYC's Airbnb Crackdown Lower Rents?"
 ---
 
 ```{r, loading-libraries-and-functions}
@@ -7,10 +7,11 @@ title: "YOUR PROJECT TITLE"
 #| warning: false
 #| include: false
 
-# libraries and functions
 library(here)
 library(ggplot2)
 library(dplyr)
+library(tidyr)
+library(ggrepel)
 source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 ```
 
@@ -19,10 +20,137 @@ source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 #| warning: false
 #| include: false
 
-# run cleaning script, then read cleaned data
 source(here("pages", "project", "src", "data", "data_cleaning.R"))
 
-zori_county <- readRDS(here("pages", "project", "data", "cleaned", "zori_county_cleaned.Rds"))
+clean <- function(file) readRDS(here("pages", "project", "data", "cleaned", file))
+zori_county         <- clean("zori_county_cleaned.Rds")
+zori_zip            <- clean("zori_zip_cleaned.Rds")
+new_listings_metro  <- clean("new_listings_metro_cleaned.Rds")
+renter_income_metro <- clean("renter_income_metro_cleaned.Rds")
+zordi_metro         <- clean("zordi_metro_cleaned.Rds")
+```
+
+```{r, prep}
+#| message: false
+#| warning: false
+#| include: false
+
+# ---- dates and helpers ----
+law_date <- as.Date("2023-09-01")
+ym       <- function(d) format(d, "%Y-%m")
+value_at <- function(value, date, month) first(value[ym(date) == month])
+pct      <- function(x) paste0(x, "%")
+
+# ---- dark theme colors (Okabe-Ito, adjusted for black background) ----
+bg        <- "#000000"
+text_col  <- "#e6e6e6"
+muted_col <- "#a6a6a6"
+grid_col  <- "#262626"
+
+focus_colors <- c("Manhattan" = "#56B4E9", "Brooklyn" = "#E69F00", "Other" = "grey45")
+point_colors <- c("Manhattan" = "#56B4E9", "Brooklyn" = "#E69F00", "Other" = "grey60")
+after_color  <- "#009E73"
+before_color <- "grey60"
+
+caption_zori <- "Source: Zillow Observed Rent Index (ZORI), Zillow Research"
+
+# ---- plot themes ----
+theme_project <- theme_minimal(base_size = 14) +
+  theme(
+    plot.background       = element_rect(fill = bg, color = NA),
+    panel.background      = element_rect(fill = bg, color = NA),
+    text                  = element_text(color = text_col),
+    axis.text             = element_text(color = muted_col),
+    axis.title            = element_text(color = muted_col, size = 12),
+    plot.title            = element_text(face = "bold", size = 18, color = "white"),
+    plot.subtitle         = element_text(color = muted_col, size = 12, margin = margin(b = 12)),
+    plot.caption          = element_text(color = "grey50", size = 10, hjust = 0, margin = margin(t = 12)),
+    plot.title.position   = "plot",
+    plot.caption.position = "plot",
+    panel.grid.major.x    = element_blank(),
+    panel.grid.minor      = element_blank(),
+    panel.grid.major.y    = element_line(color = grid_col, linewidth = 0.4),
+    legend.position       = "none",
+    legend.text           = element_text(color = text_col),
+    legend.title          = element_text(color = muted_col),
+    plot.margin           = margin(15, 20, 10, 15)
+  )
+
+# horizontal charts: vertical gridlines instead
+theme_project_h <- theme_project +
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.major.x = element_line(color = grid_col, linewidth = 0.4))
+
+# shaded "after the law" zone used on every time chart
+law_layers <- function(label_y, xmax) {
+  list(
+    annotate("rect", xmin = law_date, xmax = xmax, ymin = -Inf, ymax = Inf,
+             fill = "white", alpha = 0.06),
+    geom_vline(xintercept = law_date, color = "grey55", linewidth = 0.4),
+    annotate("text", x = law_date, y = label_y, label = "  Local Law 18 (Sept 2023)",
+             hjust = 0, vjust = 1, size = 3.8, color = muted_col)
+  )
+}
+
+# ---- labels ----
+county_labels <- c(
+  "New York County" = "Manhattan", "Kings County" = "Brooklyn",
+  "Queens County" = "Queens", "Bronx County" = "Bronx",
+  "Richmond County" = "Staten Island", "Nassau County" = "Nassau",
+  "Westchester County" = "Westchester", "Suffolk County" = "Boston",
+  "Cook County" = "Chicago", "Philadelphia County" = "Philadelphia",
+  "Los Angeles County" = "Los Angeles"
+)
+boro_map <- county_labels[1:5]
+metro_labels <- c(
+  "New York, NY" = "New York", "Boston, MA" = "Boston", "Chicago, IL" = "Chicago",
+  "Philadelphia, PA" = "Philadelphia", "Los Angeles, CA" = "Los Angeles",
+  "United States" = "U.S."
+)
+
+# ---- year-over-year growth (each month vs. same month a year earlier) ----
+add_yoy <- function(df, id) {
+  prev <- df |>
+    transmute(across(all_of(id)),
+              key  = paste0(as.integer(format(date, "%Y")) + 1, format(date, "-%m")),
+              prev = value)
+  df |>
+    mutate(key = ym(date)) |>
+    inner_join(prev, by = c(id, "key")) |>
+    mutate(yoy = (value / prev - 1) * 100)
+}
+
+# ---- counties ----
+county <- zori_county |>
+  mutate(area  = unname(county_labels[RegionName]),
+         focus = if_else(area %in% c("Manhattan", "Brooklyn"), area, "Other"))
+
+county_change <- county |>
+  group_by(area, focus) |>
+  summarise(rent_2021 = value_at(value, date, "2021-08"),
+            rent_2023 = value_at(value, date, "2023-08"),
+            rent_2025 = value_at(value, date, "2025-08"),
+            .groups = "drop") |>
+  mutate(before = (rent_2023 / rent_2021 - 1) * 100,
+         after  = (rent_2025 / rent_2023 - 1) * 100,
+         shift  = after - before)
+
+# ---- zips ----
+zips <- zori_zip |>
+  mutate(zip     = sprintf("%05d", as.integer(RegionName)),
+         borough = unname(boro_map[CountyName]),
+         focus   = if_else(borough %in% c("Manhattan", "Brooklyn"), borough, "Other"))
+
+zip_change <- zips |>
+  group_by(zip, borough, focus) |>
+  summarise(rent_2021 = value_at(value, date, "2021-08"),
+            rent_2023 = value_at(value, date, "2023-08"),
+            rent_2025 = value_at(value, date, "2025-08"),
+            .groups = "drop") |>
+  mutate(before = (rent_2023 / rent_2021 - 1) * 100,
+         after  = (rent_2025 / rent_2023 - 1) * 100,
+         shift  = after - before) |>
+  filter(!is.na(shift))
 ```
 
 ## Introduction
@@ -31,75 +159,426 @@ YOUR INTRODUCTION HERE
 
 ## 1. Rents before and after the law
 
-```{r, plot-county-rents}
-#| echo: false
-#| message: false
-#| warning: false
-
-# Manhattan and Brooklyn in color (subject), everything else in gray (context)
-p <-
-  zori_county |>
-  mutate(area = case_when(
-    RegionName == "New York County" ~ "Manhattan",
-    RegionName == "Kings County"    ~ "Brooklyn",
-    TRUE                            ~ "Comparison counties"
-  )) |>
-  ggplot(mapping = aes(x = date, y = value, group = RegionName, color = area)) +
-  geom_line(data = ~ filter(.x, area == "Comparison counties"), linewidth = 0.6) +
-  geom_line(data = ~ filter(.x, area != "Comparison counties"), linewidth = 1.2) +
-  geom_vline(xintercept = as.Date("2023-09-01"), linetype = "dashed", color = "grey30") +
-  annotate("text", x = as.Date("2023-09-01"), y = max(zori_county$value),
-           label = "Local Law 18\n(Sept 2023)", hjust = -0.1, vjust = 1,
-           size = 3.5, color = "grey30") +
-  scale_color_manual(values = c(
-    "Manhattan"           = "#0072B2",   # Okabe-Ito blue
-    "Brooklyn"            = "#E69F00",   # Okabe-Ito orange
-    "Comparison counties" = "grey75"
-  )) +
-  scale_y_continuous(labels = scales::label_dollar()) +
-  labs(
-    title    = "Typical monthly rent, 2021 to today",
-    subtitle = "Manhattan and Brooklyn vs. NYC's other boroughs, nearby suburbs, and other big cities",
-    x        = NULL,
-    y        = "Typical monthly rent",
-    color    = NULL,
-    caption  = "Source: Zillow Observed Rent Index (ZORI), Zillow Research"
-  ) +
-  theme_minimal() +
-  theme(
-    plot.title      = element_text(face = "bold", size = 14),
-    plot.subtitle   = element_text(color = "grey30"),
-    plot.caption    = element_text(color = "grey40", hjust = 0),
-    legend.position = "top"
-  )
-```
-
-```{r, saveplot-county-rents}
+```{r, plot-01-county-rents}
 #| message: false
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p,
-  file_name = "county-rents.png"
-)
+end_1 <- county |> filter(date == max(date))
+
+p <- county |>
+  ggplot(aes(x = date, y = value, group = area, color = focus)) +
+  law_layers(label_y = max(county$value), xmax = max(county$date)) +
+  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
+  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.4) +
+  geom_text_repel(data = filter(end_1, focus != "Other"), aes(label = area),
+                  hjust = 0, nudge_x = 60, direction = "y", size = 4.5,
+                  fontface = "bold", segment.color = NA) +
+  annotate("text", x = max(county$date) + 60,
+           y = median(end_1$value[end_1$focus == "Other"]),
+           label = "Comparison\ncounties", hjust = 0, size = 3.8, color = "grey55") +
+  scale_color_manual(values = focus_colors) +
+  scale_x_date(expand = expansion(mult = c(0.01, 0.16))) +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  labs(title = "Typical monthly rent, 2021 to today",
+       subtitle = "Manhattan and Brooklyn vs. NYC's other boroughs, nearby suburbs, and big cities",
+       x = NULL, y = NULL, caption = caption_zori) +
+  theme_project
+
+save_plot_as_png(plot = p, file_name = "01-county-rents.png")
 ```
 
-![](/pages/project/figs/county-rents.png){width=100% fig-alt="YOUR ALT TEXT HERE"}
+![](/pages/project/figs/01-county-rents.png){width=70% fig-alt="YOUR ALT TEXT"}
 
-YOUR 3 TO 5 SENTENCE DESCRIPTION HERE
+YOUR DESCRIPTION HERE
+
+```{r, plot-02-indexed-rents}
+#| message: false
+#| warning: false
+#| include: false
+
+county_index <- county |>
+  group_by(area) |>
+  mutate(index = value / value_at(value, date, "2023-08") * 100) |>
+  ungroup()
+
+end_2 <- county_index |> filter(date == max(date))
+
+p <- county_index |>
+  ggplot(aes(x = date, y = index, group = area, color = focus)) +
+  law_layers(label_y = max(county_index$index), xmax = max(county_index$date)) +
+  geom_hline(yintercept = 100, color = "grey40", linewidth = 0.4) +
+  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
+  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.4) +
+  geom_text_repel(data = filter(end_2, focus != "Other"), aes(label = area),
+                  hjust = 0, nudge_x = 60, direction = "y", size = 4.5,
+                  fontface = "bold", segment.color = NA) +
+  scale_color_manual(values = focus_colors) +
+  scale_x_date(expand = expansion(mult = c(0.01, 0.14))) +
+  labs(title = "Rents on the same starting line",
+       subtitle = "Typical rent indexed so August 2023 (the month before the law) = 100",
+       x = NULL, y = NULL, caption = caption_zori) +
+  theme_project
+
+save_plot_as_png(plot = p, file_name = "02-indexed-rents.png")
+```
+
+![](/pages/project/figs/02-indexed-rents.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-03-slope}
+#| message: false
+#| warning: false
+#| include: false
+
+slope_data <- county_change |>
+  select(area, focus, before, after) |>
+  pivot_longer(c(before, after), names_to = "period", values_to = "growth") |>
+  mutate(period = factor(period, levels = c("before", "after"),
+                         labels = c("Aug 2021 to Aug 2023\n(2 years before)",
+                                    "Aug 2023 to Aug 2025\n(2 years after)")))
+
+p <- slope_data |>
+  ggplot(aes(x = period, y = growth, group = area, color = focus)) +
+  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
+  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.5) +
+  geom_point(size = 2.5) +
+  geom_text_repel(data = ~ filter(.x, as.integer(period) == 2),
+                  aes(label = area), nudge_x = 0.25, direction = "y",
+                  hjust = 0, size = 3.8, segment.color = "grey25") +
+  scale_color_manual(values = point_colors) +
+  scale_x_discrete(expand = expansion(add = c(0.3, 0.9))) +
+  scale_y_continuous(labels = pct) +
+  labs(title = "Rent growth in the two years before vs. after the law",
+       subtitle = "Percent change in typical rent over each two-year window",
+       x = NULL, y = NULL, caption = caption_zori) +
+  theme_project
+
+save_plot_as_png(plot = p, file_name = "03-slope-growth.png")
+```
+
+![](/pages/project/figs/03-slope-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
 
 ## 2. Which neighborhoods changed most?
 
-PLACEHOLDER: zip-level map and ranking of NYC zips
+```{r, plot-04-diverging-bar}
+#| message: false
+#| warning: false
+#| include: false
+
+p <- county_change |>
+  mutate(area = reorder(area, shift)) |>
+  ggplot(aes(x = shift, y = area, fill = focus)) +
+  geom_col(width = 0.7) +
+  geom_vline(xintercept = 0, color = "grey55") +
+  geom_text(aes(x = shift + if_else(shift < 0, -0.3, 0.3),
+                hjust = if_else(shift < 0, 1, 0),
+                label = sprintf("%.1f", shift)),
+            size = 3.8, color = muted_col) +
+  scale_fill_manual(values = focus_colors) +
+  scale_x_continuous(expand = expansion(mult = c(0.12, 0.04))) +
+  labs(title = "Did rent growth speed up or slow down after the law?",
+       subtitle = "Two-year growth after minus two-year growth before, in percentage points\nLeft of zero = slowed down, right of zero = sped up",
+       x = "Percentage points", y = NULL, caption = caption_zori) +
+  theme_project_h
+
+save_plot_as_png(plot = p, file_name = "04-diverging-shift.png")
+```
+
+![](/pages/project/figs/04-diverging-shift.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-05-ribbon}
+#| message: false
+#| warning: false
+#| include: false
+
+zip_band <- add_yoy(zips, "zip") |>
+  mutate(group = if_else(focus == "Other", "Other\nboroughs", "Manhattan &\nBrooklyn")) |>
+  group_by(group, date) |>
+  summarise(median = median(yoy),
+            q25    = quantile(yoy, 0.25),
+            q75    = quantile(yoy, 0.75),
+            .groups = "drop")
+
+end_5 <- zip_band |> filter(date == max(date))
+band_colors <- c("Manhattan &\nBrooklyn" = "#56B4E9", "Other\nboroughs" = "grey60")
+
+p <- zip_band |>
+  ggplot(aes(x = date, y = median, color = group, fill = group)) +
+  law_layers(label_y = max(zip_band$q75), xmax = max(zip_band$date)) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.22, color = NA) +
+  geom_line(linewidth = 1.3) +
+  geom_text_repel(data = end_5, aes(label = group), hjust = 0, nudge_x = 60,
+                  direction = "y", size = 4, fontface = "bold", segment.color = NA) +
+  scale_color_manual(values = band_colors) +
+  scale_fill_manual(values = band_colors) +
+  scale_x_date(expand = expansion(mult = c(0.01, 0.16))) +
+  scale_y_continuous(labels = pct) +
+  labs(title = "Year-over-year rent growth across NYC zip codes",
+       subtitle = "Line = median zip code; shaded band = middle 50% of zip codes",
+       x = NULL, y = NULL, caption = caption_zori) +
+  theme_project
+
+save_plot_as_png(plot = p, file_name = "05-ribbon-zip-growth.png")
+```
+
+![](/pages/project/figs/05-ribbon-zip-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-06-boxplot}
+#| message: false
+#| warning: false
+#| include: false
+
+box_data <- zip_change |>
+  add_count(borough) |>
+  mutate(borough_lab = paste0(borough, "\n(", n, " zips)"),
+         borough_lab = reorder(borough_lab, shift, FUN = median))
+
+p <- box_data |>
+  ggplot(aes(x = shift, y = borough_lab, fill = focus, color = focus)) +
+  geom_vline(xintercept = 0, color = "grey55") +
+  geom_boxplot(alpha = 0.2, outlier.shape = NA, width = 0.6) +
+  geom_jitter(height = 0.15, size = 1.8, alpha = 0.75) +
+  scale_fill_manual(values = point_colors) +
+  scale_color_manual(values = point_colors) +
+  labs(title = "How much did each zip code's rent growth shift?",
+       subtitle = "Each dot is a zip code: two-year growth after the law minus two-year growth before",
+       x = "Percentage points", y = NULL, caption = caption_zori) +
+  theme_project_h
+
+save_plot_as_png(plot = p, file_name = "06-boxplot-zip-shift.png")
+```
+
+![](/pages/project/figs/06-boxplot-zip-shift.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-07-dumbbell-zips}
+#| message: false
+#| warning: false
+#| include: false
+
+top_zips <- zip_change |>
+  slice_max(abs(shift), n = 15) |>
+  mutate(label = reorder(paste0(zip, " (", borough, ")"), after))
+
+p <- top_zips |>
+  ggplot(aes(y = label)) +
+  geom_segment(aes(x = before, xend = after, yend = label),
+               color = after_color, linewidth = 0.9,
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  geom_point(aes(x = before), color = before_color, size = 3) +
+  scale_x_continuous(labels = pct) +
+  labs(title = "The 15 zip codes with the biggest shifts",
+       subtitle = "Gray dot = two-year growth before the law; arrow tip = two-year growth after",
+       x = "Two-year rent growth", y = NULL, caption = caption_zori) +
+  theme_project_h
+
+save_plot_as_png(plot = p, file_name = "07-dumbbell-zips.png")
+```
+
+![](/pages/project/figs/07-dumbbell-zips.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-08-heatmap}
+#| message: false
+#| warning: false
+#| include: false
+
+area_order <- c("Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island",
+                "Nassau", "Westchester", "Boston", "Chicago", "Philadelphia", "Los Angeles")
+
+county_yoy <- add_yoy(county, "area") |>
+  select(area, date, yoy) |>
+  complete(area, date) |>
+  mutate(area = factor(area, levels = rev(area_order)))
+
+p <- county_yoy |>
+  ggplot(aes(x = date, y = area, fill = yoy)) +
+  geom_tile(color = bg, linewidth = 0.2) +
+  geom_vline(xintercept = law_date, linetype = "dashed", color = "white", linewidth = 0.5) +
+  scale_fill_gradient2(low = "#4393C3", mid = "grey12", high = "#D6604D", midpoint = 0,
+                       limits = c(-10, 10), oob = scales::squish,
+                       breaks = c(-10, -5, 0, 5, 10), labels = pct,
+                       na.value = "grey25", name = NULL) +
+  scale_x_date(expand = c(0, 0)) +
+  labs(title = "When did rent growth heat up or cool down?",
+       subtitle = "Year-over-year rent growth each month; colors capped at ±10% so smaller changes show\nRed = faster growth, blue = slower or falling, gray = missing month",
+       x = NULL, y = NULL, caption = caption_zori) +
+  theme_project +
+  theme(panel.grid = element_blank(),
+        legend.position = "right",
+        legend.key.height = unit(1.2, "cm"))
+
+save_plot_as_png(plot = p, file_name = "08-heatmap-growth.png")
+```
+
+![](/pages/project/figs/08-heatmap-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
 
 ## 3. Did related measures move too?
 
-PLACEHOLDER: renter demand, new listings, and income needed to rent
+```{r, plot-09-area-listings}
+#| message: false
+#| warning: false
+#| include: false
+
+nyc_listings <- new_listings_metro |>
+  filter(RegionName == "New York, NY") |>
+  arrange(date) |>
+  mutate(roll = as.numeric(stats::filter(value, rep(1 / 12, 12), sides = 1)))
+
+end_9  <- nyc_listings |> filter(date == max(date))
+peak_9 <- nyc_listings |> filter(value == max(value))
+
+p <- nyc_listings |>
+  ggplot(aes(x = date)) +
+  law_layers(label_y = max(nyc_listings$value) * 1.08, xmax = max(nyc_listings$date)) +
+  geom_area(aes(y = value), fill = "grey30", alpha = 0.6) +
+  geom_line(aes(y = value), color = "grey55", linewidth = 0.5) +
+  geom_line(aes(y = roll), color = "#56B4E9", linewidth = 1.5, na.rm = TRUE) +
+  annotate("text", x = peak_9$date, y = peak_9$value, label = "Monthly listings",
+           vjust = -0.8, size = 3.8, color = "grey60") +
+  annotate("text", x = end_9$date + 60, y = end_9$roll, label = "12-month\naverage",
+           hjust = 0, size = 3.8, fontface = "bold", color = "#56B4E9") +
+  scale_x_date(expand = expansion(mult = c(0.01, 0.15))) +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Homes newly listed for sale in the New York metro",
+       subtitle = "Monthly count of new for-sale listings, with a 12-month rolling average",
+       x = NULL, y = NULL,
+       caption = "Source: Zillow New Listings, Zillow Research") +
+  theme_project
+
+save_plot_as_png(plot = p, file_name = "09-area-new-listings.png")
+```
+
+![](/pages/project/figs/09-area-new-listings.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-10-lollipop-demand}
+#| message: false
+#| warning: false
+#| include: false
+
+zordi_change <- zordi_metro |>
+  mutate(metro = unname(metro_labels[RegionName]),
+         focus = if_else(metro == "New York", "New York", "Other")) |>
+  group_by(metro, focus) |>
+  summarise(d23 = value_at(value, date, "2023-08"),
+            d25 = value_at(value, date, "2025-08"),
+            .groups = "drop") |>
+  mutate(change = (d25 / d23 - 1) * 100) |>
+  filter(!is.na(change))
+
+p <- zordi_change |>
+  mutate(metro = reorder(metro, change)) |>
+  ggplot(aes(x = change, y = metro, color = focus)) +
+  geom_vline(xintercept = 0, color = "grey55") +
+  geom_segment(aes(x = 0, xend = change, yend = metro), linewidth = 1.1) +
+  geom_point(size = 4.5) +
+  geom_text(aes(x = change + if_else(change < 0, -2, 2),
+                hjust = if_else(change < 0, 1, 0),
+                label = paste0(round(change), "%")),
+            size = 3.8, color = muted_col) +
+  scale_color_manual(values = c("New York" = "#56B4E9", "Other" = "grey55")) +
+  scale_x_continuous(labels = pct, expand = expansion(mult = c(0.15, 0.05))) +
+  labs(title = "Change in renter demand after the law",
+       subtitle = "Percent change in Zillow's renter demand index, Aug 2023 to Aug 2025",
+       x = NULL, y = NULL,
+       caption = "Source: Zillow Observed Renter Demand Index (ZORDI), Zillow Research") +
+  theme_project_h
+
+save_plot_as_png(plot = p, file_name = "10-lollipop-demand.png")
+```
+
+![](/pages/project/figs/10-lollipop-demand.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
+
+```{r, plot-11-dumbbell-income}
+#| message: false
+#| warning: false
+#| include: false
+
+income <- renter_income_metro |>
+  mutate(metro = unname(metro_labels[RegionName])) |>
+  group_by(metro) |>
+  summarise(i23 = value_at(value, date, "2023-08"),
+            i25 = value_at(value, date, "2025-08"),
+            .groups = "drop") |>
+  mutate(metro = reorder(metro, i25),
+         diff  = i25 - i23,
+         label = paste0(if_else(diff >= 0, "+", ""),
+                        scales::label_dollar(accuracy = 0.1, scale = 1 / 1000, suffix = "k")(diff)))
+
+p <- income |>
+  ggplot(aes(y = metro)) +
+  geom_segment(aes(x = i23, xend = i25, yend = metro),
+               color = after_color, linewidth = 0.9,
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  geom_point(aes(x = i23), color = before_color, size = 3) +
+  geom_text(aes(x = i25, label = label), hjust = -0.3, size = 3.8, color = muted_col) +
+  scale_x_continuous(labels = scales::label_dollar(), expand = expansion(mult = c(0.05, 0.14))) +
+  labs(title = "Household income needed to afford the typical rental",
+       subtitle = "Gray dot = August 2023; arrow tip = August 2025\nIncome needed to spend under 30% of income on rent",
+       x = NULL, y = NULL,
+       caption = "Source: Zillow New Renter Income Needed, Zillow Research") +
+  theme_project_h
+
+save_plot_as_png(plot = p, file_name = "11-dumbbell-income.png")
+```
+
+![](/pages/project/figs/11-dumbbell-income.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
 
 ## 4. How much was the law?
 
-PLACEHOLDER: comparison with nearby suburbs and other big cities
+```{r, plot-12-scatter}
+#| message: false
+#| warning: false
+#| include: false
+
+lims <- range(c(zip_change$before, zip_change$after))
+
+p <- zip_change |>
+  ggplot(aes(x = before, y = after, color = focus)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(data = ~ filter(.x, focus == "Other"), size = 2.2, alpha = 0.7) +
+  geom_point(data = ~ filter(.x, focus != "Other"), size = 2.6, alpha = 0.9) +
+  scale_color_manual(values = point_colors,
+                     breaks = c("Manhattan", "Brooklyn", "Other"),
+                     labels = c("Manhattan", "Brooklyn", "Other boroughs")) +
+  scale_x_continuous(labels = pct) +
+  scale_y_continuous(labels = pct) +
+  coord_cartesian(xlim = lims, ylim = lims) +
+  labs(title = "Each zip code's rent growth, before vs. after",
+       subtitle = "Each dot is a zip code. Dashed line = same growth in both periods;\ndots below it grew more slowly after the law than before",
+       x = "Growth before (Aug 2021 to Aug 2023)",
+       y = "Growth after (Aug 2023 to Aug 2025)",
+       color = NULL, caption = caption_zori) +
+  theme_project +
+  theme(legend.position = "top",
+        panel.grid.major.x = element_line(color = grid_col, linewidth = 0.4),
+        axis.title.y = element_text(margin = margin(r = 10)))
+
+save_plot_as_png(plot = p, file_name = "12-scatter-zips.png")
+```
+
+![](/pages/project/figs/12-scatter-zips.png){width=70% fig-alt="YOUR ALT TEXT"}
+
+YOUR DESCRIPTION HERE
 
 ## Summary
 
@@ -107,7 +586,7 @@ YOUR SUMMARY HERE
 
 ## Data and Methods
 
-YOUR TEXT HERE (data comes from Zillow Research: ZORI, ZORDI, new listings, and new renter income needed; cleaning code is in `src/data/import.R` and `src/data/data_cleaning.R`)
+YOUR TEXT HERE
 
 ## References
 
