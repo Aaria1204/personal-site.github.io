@@ -24,14 +24,14 @@ website:
         text: About
       - href: files/resume.pdf
         text: Resume
-      - href: pages/project/page01.qmd
+      - href: pages/project/index.qmd
         text: NYC Airbnb Project
 
     right:
       - icon: github
         href: https://github.com/aaria1204
       - icon: linkedin
-        href: https://www.linkedin.com/in/YOUR-HANDLE
+        href: https://linkedin.com/in/aariachandwani
 
 # format and style
 format:

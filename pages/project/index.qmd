@@ -1,8 +1,7 @@
 ---
-title: "ProjectStory"
+title: "YOUR PROJECT TITLE"
 ---
 
-quarto preview
 ```{r, loading-libraries-and-functions}
 #| message: false
 #| warning: false
@@ -10,109 +9,110 @@ quarto preview
 
 # libraries and functions
 library(here)
-library(ggplot2) 
-library(dplyr) 
+library(ggplot2)
+library(dplyr)
 source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 ```
-
 
 ```{r, getting-data}
 #| message: false
 #| warning: false
 #| include: false
 
-# Call script to read/clean/wrangle and write data for later use 
-# if cleaning is not required remove this source() call and ensure
-# that you adjust your {here} path to read in the raw data from 
-# pages/project/data/ (not the cleaned sub-directory)
-#
-# If you are using an API call for accessing your data, your 
-# data_cleaning.R script would involve accessing the data through
-# the api and then saving it locally for reproducibility (see project
-# handout). All data are required to be saved as .Rds files for 
-# preserve space and to maintain data types (which is not true for 
-# .csv files).
-
+# run cleaning script, then read cleaned data
 source(here("pages", "project", "src", "data", "data_cleaning.R"))
 
-# read data/cleaned data (produced from the above cleaning script)
-mtcars <- readRDS(here("pages", "project", "data", "cleaned", "mtcars_cleaned.Rds"))
+zori_county <- readRDS(here("pages", "project", "data", "cleaned", "zori_county_cleaned.Rds"))
 ```
 
+## Introduction
 
+YOUR INTRODUCTION HERE
 
-```{r, plot-mpg-by-hp}
+## 1. Rents before and after the law
+
+```{r, plot-county-rents}
 #| echo: false
 #| message: false
 #| warning: false
 
-# create plot
-# recommendation: always save plots as png so that you have an easily accessible
-# plot file available for other purpose (slide, sharing, etc.); extracting plots
-# from a webpage manually is more difficult 
-# then embed the png into the webpage 
-
-p <- 
-  mtcars |>
-  ggplot(mapping = aes(
-     x = hp, 
-     y = mpg
-     )) +
-  geom_point()
+# Manhattan and Brooklyn in color (subject), everything else in gray (context)
+p <-
+  zori_county |>
+  mutate(area = case_when(
+    RegionName == "New York County" ~ "Manhattan",
+    RegionName == "Kings County"    ~ "Brooklyn",
+    TRUE                            ~ "Comparison counties"
+  )) |>
+  ggplot(mapping = aes(x = date, y = value, group = RegionName, color = area)) +
+  geom_line(data = ~ filter(.x, area == "Comparison counties"), linewidth = 0.6) +
+  geom_line(data = ~ filter(.x, area != "Comparison counties"), linewidth = 1.2) +
+  geom_vline(xintercept = as.Date("2023-09-01"), linetype = "dashed", color = "grey30") +
+  annotate("text", x = as.Date("2023-09-01"), y = max(zori_county$value),
+           label = "Local Law 18\n(Sept 2023)", hjust = -0.1, vjust = 1,
+           size = 3.5, color = "grey30") +
+  scale_color_manual(values = c(
+    "Manhattan"           = "#0072B2",   # Okabe-Ito blue
+    "Brooklyn"            = "#E69F00",   # Okabe-Ito orange
+    "Comparison counties" = "grey75"
+  )) +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  labs(
+    title    = "Typical monthly rent, 2021 to today",
+    subtitle = "Manhattan and Brooklyn vs. NYC's other boroughs, nearby suburbs, and other big cities",
+    x        = NULL,
+    y        = "Typical monthly rent",
+    color    = NULL,
+    caption  = "Source: Zillow Observed Rent Index (ZORI), Zillow Research"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title      = element_text(face = "bold", size = 14),
+    plot.subtitle   = element_text(color = "grey30"),
+    plot.caption    = element_text(color = "grey40", hjust = 0),
+    legend.position = "top"
+  )
 ```
 
-
-```{r, saveplot-mpg}
+```{r, saveplot-county-rents}
 #| message: false
 #| warning: false
 #| include: false
 
-# save the plot as a .png file using the save_plot_as_png()
 save_plot_as_png(
   plot = p,
-  file_name = "mpg-by-hp.png"
+  file_name = "county-rents.png"
 )
 ```
 
-## Plot Header
+![](/pages/project/figs/county-rents.png){width=100% fig-alt="YOUR ALT TEXT HERE"}
 
-![Caption Text](/pages/project/figs/mpg-by-hp.png){width=80% fig-alt="This is alt-text for describing the plot for screen readers ..."}
+YOUR 3 TO 5 SENTENCE DESCRIPTION HERE
 
+## 2. Which neighborhoods changed most?
 
-## Plot Explanation
+PLACEHOLDER: zip-level map and ranking of NYC zips
 
-Blah, blah, blah ...
+## 3. Did related measures move too?
 
+PLACEHOLDER: renter demand, new listings, and income needed to rent
 
-```{r, plot-mpg-by-wt-for-cyl}
-#| echo: false
-#| message: false
-#| warning: false
+## 4. How much was the law?
 
-# create plot for subset
-p <- 
-  mtcars |>
-  # get only 6 cylinder cars
-  filter(cyl %in% 4:6) |>
-  ggplot(mapping = aes(
-    x = wt, 
-    y = mpg
-    )) +
-  geom_point()
-```
+PLACEHOLDER: comparison with nearby suburbs and other big cities
 
-<!-- SAVE PLOT AS PNG -->
+## Summary
 
-```{r, saveplot-cyl-subset}
-#| message: false
-#| warning: false
-#| include: false
+YOUR SUMMARY HERE
 
-# save the plot as a .png file using the save_plot_as_png()
-save_plot_as_png(
-  plot = p,
-  file_name = "mpg-by-wt-for-cyl.png"
-)
-```
+## Data and Methods
 
+YOUR TEXT HERE (data comes from Zillow Research: ZORI, ZORDI, new listings, and new renter income needed; cleaning code is in `src/data/import.R` and `src/data/data_cleaning.R`)
 
+## References
+
+YOUR CITATIONS HERE
+
+## Integrity Statement
+
+YOUR STATEMENT HERE

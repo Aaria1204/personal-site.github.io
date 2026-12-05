@@ -1,5 +1,5 @@
 ---
-title: "Aaria"       # the title of the index page
+title: "Aaria Chandwani"       # the title of the index page
 about:
   # template types
   #template: jolla
@@ -13,22 +13,22 @@ about:
   links:
     # add others
     - icon: linkedin
-      href: https://www.linkedin.com/school/claremont-mckenna-college/posts/?feedView=all
-    - icon: twitter-x
-      href: https://x.com/CMCnews
+      href: https://linkedin.com/in/aariachandwani
+    - icon: github
+      href: https://github.com/aaria1204
+    - icon: envelope
+      href: mailto:aariachandwani@gmail.com
 
 ---
 
-I am a ... blah blah
+## About Me
 
-## Education
+Hi! My name is Aaria, and honestly, it took me a while to figure out what actually interests me, because I get curious about everything. That curiosity has taken me all over the place, but somewhere along the way I noticed a pattern: I'm always looking for what could be improved, fixed, or made faster.
 
-Institution | City, State
-B.A in Degree | start - finish
+That's what I loved about my internship at March Capital, where I rebuilt their CRM from the ground up and built out AI automations so the team could spend less time on busywork. The same curious bug is what got me building 5 Squirrel, a startup that makes Trader Joe's runs easier for students: you pool your orders, and a student runner does the shopping.
 
-## Experience
+I also feel strongly about getting more women into the startup world, so I joined Girls Into Venture Capital and brought a chapter to CMC. We host super cool speaker events, help girls explore the startup world, and build some fun projects together.
 
-Organization A | Title | start - finish
+What's next? I'm looking for product and growth roles at a startup that's growing fast. I love the go go go energy, the problems that change every week, and getting to build something real alongside a scrappy team.
 
-Organization b | Title | start - finish
-
+Outside of all this, you can find me running, or trying a new restaurant after. Take a look around my portfolio!

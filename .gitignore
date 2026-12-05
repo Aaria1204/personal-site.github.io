@@ -44,3 +44,9 @@ rsconnect/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# Mac files
+.DS_Store
+
+# Original Zillow downloads (converted to .Rds in data/)
+pages/project/RawData/
