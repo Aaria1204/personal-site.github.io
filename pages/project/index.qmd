@@ -2,24 +2,15 @@
 title: "Did NYC's Airbnb Crackdown Lower Rents?"
 ---
 
-```{r, loading-libraries-and-functions}
-#| message: false
-#| warning: false
+```{r, setup}
 #| include: false
 
 library(here)
 library(ggplot2)
 library(dplyr)
 library(tidyr)
-library(ggrepel)
-source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
-```
 
-```{r, getting-data}
-#| message: false
-#| warning: false
-#| include: false
-
+# ---- run cleaning script, then read cleaned data ----
 source(here("pages", "project", "src", "data", "data_cleaning.R"))
 
 clean <- function(file) readRDS(here("pages", "project", "data", "cleaned", file))
@@ -28,71 +19,96 @@ zori_zip            <- clean("zori_zip_cleaned.Rds")
 new_listings_metro  <- clean("new_listings_metro_cleaned.Rds")
 renter_income_metro <- clean("renter_income_metro_cleaned.Rds")
 zordi_metro         <- clean("zordi_metro_cleaned.Rds")
-```
 
-```{r, prep}
-#| message: false
-#| warning: false
-#| include: false
+# ---- before/after windows (1 year each) ----
+before_start  <- "2022-08"
+law_month     <- "2023-08"
+after_end     <- "2024-08"
+window_labels <- c("Year before\n(Sep 2022 to Aug 2023)", "Year after\n(Sep 2023 to Aug 2024)")
 
 # ---- dates and helpers ----
-law_date <- as.Date("2023-09-01")
-ym       <- function(d) format(d, "%Y-%m")
-value_at <- function(value, date, month) first(value[ym(date) == month])
-pct      <- function(x) paste0(x, "%")
+law_date  <- as.Date("2023-09-01")
+show_from <- as.Date("2022-01-01")
+last_date <- max(zori_county$date)
+ym        <- function(d) format(d, "%Y-%m")
+value_at  <- function(value, date, month) first(value[ym(date) == month])
+pct       <- function(x) paste0(x, "%")
+fmt_pp    <- function(x) { x <- round(x, 1); ifelse(x == 0, "0.0", sprintf("%+.1f", x)) }
 
-# ---- dark theme colors (Okabe-Ito, adjusted for black background) ----
-bg        <- "#000000"
-text_col  <- "#e6e6e6"
-muted_col <- "#a6a6a6"
-grid_col  <- "#262626"
+spread <- function(y, gap) {
+  o <- order(y); ys <- y[o]
+  if (length(ys) > 1) for (i in 2:length(ys)) ys[i] <- max(ys[i], ys[i - 1] + gap)
+  out <- y; out[o] <- ys; out
+}
 
-focus_colors <- c("Manhattan" = "#56B4E9", "Brooklyn" = "#E69F00", "Other" = "grey45")
-point_colors <- c("Manhattan" = "#56B4E9", "Brooklyn" = "#E69F00", "Other" = "grey60")
+# ---- colors: blue = subject, gray = context (Okabe-Ito) ----
+bg           <- "#000000"
+text_col     <- "#e6e6e6"
+muted_col    <- "#a6a6a6"
+grid_col     <- "#262626"
+highlight    <- "#56B4E9"
+context      <- "grey55"
 after_color  <- "#009E73"
 before_color <- "grey60"
 
-caption_zori <- "Source: Zillow Observed Rent Index (ZORI), Zillow Research"
+group_levels <- c("High-Airbnb NYC", "Other NYC boroughs", "NYC suburbs", "Other big cities")
+group_colors <- c("High-Airbnb NYC"    = highlight,
+                  "Other NYC boroughs" = context,
+                  "NYC suburbs"        = context,
+                  "Other big cities"   = context)
+zip_colors   <- c("High-Airbnb NYC" = highlight, "Other NYC boroughs" = "grey65")
 
-# ---- plot themes ----
-theme_project <- theme_minimal(base_size = 14) +
+# ---- save every plot at the same size ----
+save_fig <- function(p, file) {
+  ggsave(here("pages", "project", "figs", file), p,
+         width = 10, height = 6, dpi = 150, bg = bg)
+}
+
+# ---- themes ----
+theme_project <- theme_minimal(base_size = 12) +
   theme(
-    plot.background       = element_rect(fill = bg, color = NA),
-    panel.background      = element_rect(fill = bg, color = NA),
-    text                  = element_text(color = text_col),
-    axis.text             = element_text(color = muted_col),
-    axis.title            = element_text(color = muted_col, size = 12),
-    plot.title            = element_text(face = "bold", size = 18, color = "white"),
-    plot.subtitle         = element_text(color = muted_col, size = 12, margin = margin(b = 12)),
-    plot.caption          = element_text(color = "grey50", size = 10, hjust = 0, margin = margin(t = 12)),
-    plot.title.position   = "plot",
-    plot.caption.position = "plot",
-    panel.grid.major.x    = element_blank(),
-    panel.grid.minor      = element_blank(),
-    panel.grid.major.y    = element_line(color = grid_col, linewidth = 0.4),
-    legend.position       = "none",
-    legend.text           = element_text(color = text_col),
-    legend.title          = element_text(color = muted_col),
-    plot.margin           = margin(15, 20, 10, 15)
+    plot.background     = element_rect(fill = bg, color = NA),
+    panel.background    = element_rect(fill = bg, color = NA),
+    text                = element_text(color = text_col),
+    axis.text           = element_text(color = muted_col, size = 10),
+    axis.title          = element_text(color = muted_col, size = 10),
+    plot.title          = element_text(face = "plain", size = 15, color = "white"),
+    plot.subtitle       = element_text(color = muted_col, size = 11, margin = margin(b = 10)),
+    plot.title.position = "plot",
+    panel.grid.major.x  = element_blank(),
+    panel.grid.minor    = element_blank(),
+    panel.grid.major.y  = element_line(color = grid_col, linewidth = 0.3),
+    legend.position     = "none",
+    plot.margin         = margin(15, 20, 10, 15)
   )
 
-# horizontal charts: vertical gridlines instead
 theme_project_h <- theme_project +
   theme(panel.grid.major.y = element_blank(),
-        panel.grid.major.x = element_line(color = grid_col, linewidth = 0.4))
+        panel.grid.major.x = element_line(color = grid_col, linewidth = 0.3))
 
-# shaded "after the law" zone used on every time chart
-law_layers <- function(label_y, xmax) {
+law_layers <- function(label_y, vjust = 1) {
   list(
-    annotate("rect", xmin = law_date, xmax = xmax, ymin = -Inf, ymax = Inf,
-             fill = "white", alpha = 0.06),
-    geom_vline(xintercept = law_date, color = "grey55", linewidth = 0.4),
-    annotate("text", x = law_date, y = label_y, label = "  Local Law 18 (Sept 2023)",
-             hjust = 0, vjust = 1, size = 3.8, color = muted_col)
+    annotate("rect", xmin = law_date, xmax = last_date, ymin = -Inf, ymax = Inf,
+             fill = "white", alpha = 0.05),
+    geom_vline(xintercept = law_date, color = "grey50", linewidth = 0.3),
+    annotate("text", x = law_date, y = label_y, label = "  Local Law 18",
+             hjust = 0, vjust = vjust, size = 3.3, color = muted_col)
   )
 }
 
-# ---- labels ----
+end_labels <- function(end_df, yvar, labvar, colors, gap, right = 130) {
+  end_df <- end_df |> mutate(y_lab = spread(.data[[yvar]], gap))
+  list(
+    geom_text(data = end_df, aes(x = last_date + 25, y = y_lab, label = .data[[labvar]]),
+              inherit.aes = FALSE, hjust = 0, size = 3.4,
+              color = colors[as.character(end_df[[labvar]])]),
+    scale_x_date(expand = expansion(mult = c(0.01, 0.01))),
+    coord_cartesian(xlim = c(show_from, last_date), clip = "off"),
+    theme(plot.margin = margin(15, right, 10, 15))
+  )
+}
+
+# ---- labels and groups ----
 county_labels <- c(
   "New York County" = "Manhattan", "Kings County" = "Brooklyn",
   "Queens County" = "Queens", "Bronx County" = "Bronx",
@@ -101,14 +117,23 @@ county_labels <- c(
   "Cook County" = "Chicago", "Philadelphia County" = "Philadelphia",
   "Los Angeles County" = "Los Angeles"
 )
-boro_map <- county_labels[1:5]
+area_group <- c(
+  "Manhattan" = "High-Airbnb NYC", "Brooklyn" = "High-Airbnb NYC",
+  "Queens" = "Other NYC boroughs", "Bronx" = "Other NYC boroughs",
+  "Staten Island" = "Other NYC boroughs",
+  "Nassau" = "NYC suburbs", "Westchester" = "NYC suburbs",
+  "Boston" = "Other big cities", "Chicago" = "Other big cities",
+  "Philadelphia" = "Other big cities", "Los Angeles" = "Other big cities"
+)
+area_order <- names(area_group)
+boro_map   <- county_labels[1:5]
 metro_labels <- c(
   "New York, NY" = "New York", "Boston, MA" = "Boston", "Chicago, IL" = "Chicago",
   "Philadelphia, PA" = "Philadelphia", "Los Angeles, CA" = "Los Angeles",
   "United States" = "U.S."
 )
 
-# ---- year-over-year growth (each month vs. same month a year earlier) ----
+# ---- growth helpers ----
 add_yoy <- function(df, id) {
   prev <- df |>
     transmute(across(all_of(id)),
@@ -120,478 +145,510 @@ add_yoy <- function(df, id) {
     mutate(yoy = (value / prev - 1) * 100)
 }
 
+law_year_growth <- function(df, id) {
+  df |>
+    filter(format(date, "%m") == "08") |>
+    mutate(year = as.integer(format(date, "%Y"))) |>
+    arrange(across(all_of(id)), year) |>
+    group_by(across(all_of(id))) |>
+    mutate(growth = (value / lag(value) - 1) * 100, start = year - 1) |>
+    ungroup() |>
+    filter(!is.na(growth)) |>
+    mutate(law_year = paste0(start, "-", substr(start + 1, 3, 4)))
+}
+
 # ---- counties ----
 county <- zori_county |>
   mutate(area  = unname(county_labels[RegionName]),
-         focus = if_else(area %in% c("Manhattan", "Brooklyn"), area, "Other"))
+         group = factor(unname(area_group[area]), levels = group_levels))
 
 county_change <- county |>
-  group_by(area, focus) |>
-  summarise(rent_2021 = value_at(value, date, "2021-08"),
-            rent_2023 = value_at(value, date, "2023-08"),
-            rent_2025 = value_at(value, date, "2025-08"),
+  group_by(area, group) |>
+  summarise(r0 = value_at(value, date, before_start),
+            r1 = value_at(value, date, law_month),
+            r2 = value_at(value, date, after_end),
             .groups = "drop") |>
-  mutate(before = (rent_2023 / rent_2021 - 1) * 100,
-         after  = (rent_2025 / rent_2023 - 1) * 100,
+  mutate(before = (r1 / r0 - 1) * 100,
+         after  = (r2 / r1 - 1) * 100,
          shift  = after - before)
+
+group_change <- county_change |>
+  group_by(group) |>
+  summarise(before = mean(before), after = mean(after), .groups = "drop")
+
+county_yearly <- law_year_growth(county, "area") |>
+  filter(start >= 2021)
 
 # ---- zips ----
 zips <- zori_zip |>
   mutate(zip     = sprintf("%05d", as.integer(RegionName)),
          borough = unname(boro_map[CountyName]),
-         focus   = if_else(borough %in% c("Manhattan", "Brooklyn"), borough, "Other"))
+         group   = if_else(borough %in% c("Manhattan", "Brooklyn"),
+                           "High-Airbnb NYC", "Other NYC boroughs"))
 
 zip_change <- zips |>
-  group_by(zip, borough, focus) |>
-  summarise(rent_2021 = value_at(value, date, "2021-08"),
-            rent_2023 = value_at(value, date, "2023-08"),
-            rent_2025 = value_at(value, date, "2025-08"),
+  group_by(zip, borough, group) |>
+  summarise(r0 = value_at(value, date, before_start),
+            r1 = value_at(value, date, law_month),
+            r2 = value_at(value, date, after_end),
             .groups = "drop") |>
-  mutate(before = (rent_2023 / rent_2021 - 1) * 100,
-         after  = (rent_2025 / rent_2023 - 1) * 100,
+  mutate(before = (r1 / r0 - 1) * 100,
+         after  = (r2 / r1 - 1) * 100,
          shift  = after - before) |>
   filter(!is.na(shift))
 ```
 
 ## Introduction
 
-YOUR INTRODUCTION HERE
+In September 2023, New York City started enforcing Local Law 18, which requires short-term rental hosts to register with the city and bans most whole-apartment stays under 30 days (NYC Office of Special Enforcement, 2023). Supporters argued that this would return thousands of apartments to the long-term market and ease pressure on rents. This project checks whether that happened. It looks at rents, home listings, renter demand, and affordability in the year before the law (September 2022 to August 2023) and the year after (September 2023 to August 2024), with later years added for context. The focus is Manhattan and Brooklyn, where Airbnb activity was most concentrated. They are compared with the rest of NYC, the nearby suburbs, and other large U.S. cities. If the law freed up a meaningful number of homes, rent growth in the high-Airbnb areas should have slowed more than it did everywhere else.
 
-## 1. Rents before and after the law
+## Data and Methods
 
-```{r, plot-01-county-rents}
-#| message: false
-#| warning: false
+All data comes from Zillow Research (2026). Rents come from the Zillow Observed Rent Index (ZORI), which tracks typical asking rents for market-rate listings at the county and zip code level. Charts 8 to 10 use Zillow's metro-level data on new for-sale listings, renter demand (ZORDI), and the income needed to afford the typical rent. Counties are grouped into four categories: High-Airbnb NYC (Manhattan, Brooklyn), Other NYC boroughs (Queens, Bronx, Staten Island), NYC suburbs (Nassau, Westchester), and Other big cities (Boston, Chicago, Philadelphia, Los Angeles). Group values are simple averages of their counties. Yearly figures run from September to August so that each year lines up with the law's start date. The zip-level charts use the 110 NYC zip codes with complete data.
+
+This approach has a few limits. ZORI measures asking rents for new market-rate leases, so it leaves out rent-stabilized apartments, which make up a large share of NYC housing, and it doesn't show what current tenants pay. Zillow smooths all of these series, so month-to-month timing is approximate (McNutt et al., 2020). The metro-level charts also include suburbs and North Jersey, not just the five boroughs.
+
+## The Big Picture
+
+*Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).*
+
+### Chart 1: Rent Growth, 2022 to 2026
+
+```{r, chart-01}
 #| include: false
 
-end_1 <- county |> filter(date == max(date))
+d <- add_yoy(county, "area") |>
+  filter(date >= show_from) |>
+  group_by(group, date) |>
+  summarise(yoy = mean(yoy), .groups = "drop")
 
-p <- county |>
-  ggplot(aes(x = date, y = value, group = area, color = focus)) +
-  law_layers(label_y = max(county$value), xmax = max(county$date)) +
-  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
-  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.4) +
-  geom_text_repel(data = filter(end_1, focus != "Other"), aes(label = area),
-                  hjust = 0, nudge_x = 60, direction = "y", size = 4.5,
-                  fontface = "bold", segment.color = NA) +
-  annotate("text", x = max(county$date) + 60,
-           y = median(end_1$value[end_1$focus == "Other"]),
-           label = "Comparison\ncounties", hjust = 0, size = 3.8, color = "grey55") +
-  scale_color_manual(values = focus_colors) +
-  scale_x_date(expand = expansion(mult = c(0.01, 0.16))) +
-  scale_y_continuous(labels = scales::label_dollar()) +
-  labs(title = "Typical monthly rent, 2021 to today",
-       subtitle = "Manhattan and Brooklyn vs. NYC's other boroughs, nearby suburbs, and big cities",
-       x = NULL, y = NULL, caption = caption_zori) +
-  theme_project
+peak <- d |> filter(group == "High-Airbnb NYC") |> slice_max(yoy, n = 1)
 
-save_plot_as_png(plot = p, file_name = "01-county-rents.png")
-```
-
-![](/pages/project/figs/01-county-rents.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
-
-```{r, plot-02-indexed-rents}
-#| message: false
-#| warning: false
-#| include: false
-
-county_index <- county |>
-  group_by(area) |>
-  mutate(index = value / value_at(value, date, "2023-08") * 100) |>
-  ungroup()
-
-end_2 <- county_index |> filter(date == max(date))
-
-p <- county_index |>
-  ggplot(aes(x = date, y = index, group = area, color = focus)) +
-  law_layers(label_y = max(county_index$index), xmax = max(county_index$date)) +
-  geom_hline(yintercept = 100, color = "grey40", linewidth = 0.4) +
-  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
-  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.4) +
-  geom_text_repel(data = filter(end_2, focus != "Other"), aes(label = area),
-                  hjust = 0, nudge_x = 60, direction = "y", size = 4.5,
-                  fontface = "bold", segment.color = NA) +
-  scale_color_manual(values = focus_colors) +
-  scale_x_date(expand = expansion(mult = c(0.01, 0.14))) +
-  labs(title = "Rents on the same starting line",
-       subtitle = "Typical rent indexed so August 2023 (the month before the law) = 100",
-       x = NULL, y = NULL, caption = caption_zori) +
-  theme_project
-
-save_plot_as_png(plot = p, file_name = "02-indexed-rents.png")
-```
-
-![](/pages/project/figs/02-indexed-rents.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
-
-```{r, plot-03-slope}
-#| message: false
-#| warning: false
-#| include: false
-
-slope_data <- county_change |>
-  select(area, focus, before, after) |>
-  pivot_longer(c(before, after), names_to = "period", values_to = "growth") |>
-  mutate(period = factor(period, levels = c("before", "after"),
-                         labels = c("Aug 2021 to Aug 2023\n(2 years before)",
-                                    "Aug 2023 to Aug 2025\n(2 years after)")))
-
-p <- slope_data |>
-  ggplot(aes(x = period, y = growth, group = area, color = focus)) +
-  geom_line(data = ~ filter(.x, focus == "Other"), linewidth = 0.6) +
-  geom_line(data = ~ filter(.x, focus != "Other"), linewidth = 1.5) +
-  geom_point(size = 2.5) +
-  geom_text_repel(data = ~ filter(.x, as.integer(period) == 2),
-                  aes(label = area), nudge_x = 0.25, direction = "y",
-                  hjust = 0, size = 3.8, segment.color = "grey25") +
-  scale_color_manual(values = point_colors) +
-  scale_x_discrete(expand = expansion(add = c(0.3, 0.9))) +
+p <- d |>
+  ggplot(aes(x = date, y = yoy, group = group, color = group)) +
+  law_layers(label_y = max(d$yoy)) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.3) +
+  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  annotate("text", x = peak$date + 75, y = peak$yoy + 0.5, label = "2022 peak",
+           hjust = 0, size = 3.3, color = muted_col) +
+  scale_color_manual(values = group_colors) +
   scale_y_continuous(labels = pct) +
-  labs(title = "Rent growth in the two years before vs. after the law",
-       subtitle = "Percent change in typical rent over each two-year window",
-       x = NULL, y = NULL, caption = caption_zori) +
-  theme_project
+  labs(title = "Rent growth, 2022 to 2026",
+       subtitle = "Change from a year earlier, average of each group's counties",
+       x = NULL, y = NULL) +
+  theme_project +
+  end_labels(filter(d, date == max(date)), "yoy", "group", group_colors,
+             gap = diff(range(d$yoy)) * 0.07)
 
-save_plot_as_png(plot = p, file_name = "03-slope-growth.png")
+save_fig(p, "01-rent-growth.png")
 ```
 
-![](/pages/project/figs/03-slope-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/01-rent-growth.png){width=80% fig-alt="Line chart of year-over-year rent growth from 2022 to 2026 for four groups: high-Airbnb NYC (Manhattan and Brooklyn), other NYC boroughs, NYC suburbs, and other big cities. High-Airbnb NYC growth peaks near 24% in early 2022, falls below 5% by mid-2023 before Local Law 18 took effect in September 2023, then rises to about 6%, the highest of the four groups by 2026. The other groups stay between about 2.5% and 11%."}
 
-YOUR DESCRIPTION HERE
+This chart shows how much rents rose each month compared with the same month a year earlier, for each of the four groups. In early 2022, rents in Manhattan and Brooklyn were up about 24% from a year before. That growth had already fallen below 5% by mid-2023, before the law took effect. It reached a low of about 2.5% in early 2024, then rose to about 6% and was the highest of the four groups by 2025-26. The other groups stayed between about 2.5 and 11% the whole time.
 
-## 2. Which neighborhoods changed most?
+::: {.callout-note collapse="true" title="Design choices"}
+I used lines because they make trends over time easy to read (Zacks & Tversky, 1999). The high-Airbnb group is in blue and the comparison groups are in gray, so the eye goes to the main group first (Michal & Franconeri, 2017). Each line is labeled at its end instead of in a legend (Huestegge & Philipp, 2011). Notes on the chart point to key moments like the law's start date (Boger et al., 2021), and the y-axis range is set to fit the data (Witt, 2019).
+:::
 
-```{r, plot-04-diverging-bar}
-#| message: false
-#| warning: false
+## Did NYC Diverge From Similar Places?
+
+*Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).*
+
+### Chart 2: Year Before vs. Year After
+
+```{r, chart-02}
+#| include: false
+
+d <- group_change |>
+  pivot_longer(c(before, after), names_to = "period", values_to = "growth") |>
+  mutate(x = if_else(period == "before", 1, 2))
+
+gap   <- diff(range(d$growth)) * 0.09
+lab_r <- d |> filter(x == 2) |> mutate(y = spread(growth, gap))
+lab_l <- d |> filter(x == 1) |> mutate(y = spread(growth, gap))
+
+p <- d |>
+  ggplot(aes(x = x, y = growth, group = group, color = group)) +
+  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  geom_point(size = 2) +
+  geom_text(data = lab_r,
+            aes(x = 2.06, y = y, label = paste0(sprintf("%.1f%%", growth), "   ", group)),
+            hjust = 0, size = 3.4) +
+  geom_text(data = lab_l, aes(x = 0.94, y = y, label = sprintf("%.1f%%", growth)),
+            hjust = 1, size = 3.4) +
+  scale_color_manual(values = group_colors) +
+  scale_x_continuous(breaks = 1:2, labels = window_labels, limits = c(0.75, 2.9)) +
+  scale_y_continuous(labels = pct) +
+  labs(title = "Rent growth, year before vs. after the law",
+       x = NULL, y = NULL) +
+  theme_project
+
+save_fig(p, "02-before-after.png")
+```
+
+![](/pages/project/figs/02-before-after.png){width=80% fig-alt="Slope chart comparing average rent growth in the year before Local Law 18 (September 2022 to August 2023) and the year after (September 2023 to August 2024) for four groups. High-Airbnb NYC barely changes, from 3.1% to 3.2%, while other NYC boroughs fall from 6.2% to 5.5%, NYC suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%."}
+
+This chart compares average rent growth in the year before the law with the year after. In Manhattan and Brooklyn it went from 3.1% to 3.2%, so it barely moved. Every comparison group slowed a little: Other NYC boroughs went from 6.2% to 5.5%, the suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%. The high-Airbnb areas started as the slowest-growing group and ended third of four. If the law had cooled rents, we'd expect the opposite.
+
+::: {.callout-note collapse="true" title="Design choices"}
+The two values sit in aligned columns, which makes before vs. after the obvious comparison (Matlen et al., 2020; Fygenson et al., 2023). One-year windows keep the unusual 2022 rebound out of the "before" number (McNutt et al., 2020).
+:::
+
+### Chart 3: Rent Change Since August 2023
+
+```{r, chart-03}
+#| include: false
+
+d <- county |>
+  group_by(area) |>
+  mutate(index = value / value_at(value, date, law_month) * 100) |>
+  ungroup() |>
+  filter(date >= show_from) |>
+  group_by(group, date) |>
+  summarise(index = mean(index), .groups = "drop")
+
+p <- d |>
+  ggplot(aes(x = date, y = index, group = group, color = group)) +
+  law_layers(label_y = min(d$index), vjust = 0) +
+  geom_hline(yintercept = 100, color = "grey40", linewidth = 0.3) +
+  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  scale_color_manual(values = group_colors) +
+  labs(title = "Rent change since August 2023",
+       subtitle = "100 = each group's rent in August 2023, the month before the law",
+       x = NULL, y = NULL) +
+  theme_project +
+  end_labels(filter(d, date == max(date)), "index", "group", group_colors,
+             gap = diff(range(d$index)) * 0.07)
+
+save_fig(p, "03-rent-index.png")
+```
+
+![](/pages/project/figs/03-rent-index.png){width=80% fig-alt="Line chart of rent for four groups, indexed so each equals 100 in August 2023, the month before Local Law 18. High-Airbnb NYC dips to about 97 in early 2024, below the other groups, then catches up by late 2026 to about 115, tied with other NYC boroughs. Other big cities rise the least, to about 109."}
+
+This chart sets every group's rent to 100 in August 2023, the month before the law started, so each line shows how much rents changed after that point. Manhattan and Brooklyn dipped to about 97 in early 2024 and were briefly below the other groups. They caught up by late 2026 and end around 115, tied with the other NYC boroughs. Other big cities rose the least and end around 109.
+
+::: {.callout-note collapse="true" title="Design choices"}
+Starting every group at 100 removes the fact that NYC rents are much higher to begin with, so the chart only shows change. The starting month is stated because that choice affects how the chart reads (McNutt et al., 2020). Colors and style match Chart 1, so readers don't have to learn the chart again (Matlen et al., 2020).
+:::
+
+### Chart 4: Did Rent Growth Speed Up or Slow Down?
+
+```{r, chart-04}
 #| include: false
 
 p <- county_change |>
   mutate(area = reorder(area, shift)) |>
-  ggplot(aes(x = shift, y = area, fill = focus)) +
-  geom_col(width = 0.7) +
-  geom_vline(xintercept = 0, color = "grey55") +
-  geom_text(aes(x = shift + if_else(shift < 0, -0.3, 0.3),
+  ggplot(aes(x = shift, y = area, fill = group)) +
+  geom_col(width = 0.65) +
+  geom_vline(xintercept = 0, color = "grey55", linewidth = 0.3) +
+  geom_text(aes(x = shift + if_else(shift < 0, -0.12, 0.12),
                 hjust = if_else(shift < 0, 1, 0),
-                label = sprintf("%.1f", shift)),
-            size = 3.8, color = muted_col) +
-  scale_fill_manual(values = focus_colors) +
-  scale_x_continuous(expand = expansion(mult = c(0.12, 0.04))) +
+                label = fmt_pp(shift)),
+            size = 3.3, color = muted_col) +
+  scale_fill_manual(values = group_colors) +
+  scale_x_continuous(expand = expansion(mult = c(0.15, 0.15))) +
   labs(title = "Did rent growth speed up or slow down after the law?",
-       subtitle = "Two-year growth after minus two-year growth before, in percentage points\nLeft of zero = slowed down, right of zero = sped up",
-       x = "Percentage points", y = NULL, caption = caption_zori) +
+       subtitle = "Growth the year after minus the year before, in percentage points",
+       x = NULL, y = NULL) +
   theme_project_h
 
-save_plot_as_png(plot = p, file_name = "04-diverging-shift.png")
+save_fig(p, "04-growth-change.png")
 ```
 
-![](/pages/project/figs/04-diverging-shift.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/04-growth-change.png){width=80% fig-alt="Horizontal bar chart of the change in rent growth, in percentage points, from the year before Local Law 18 to the year after, for 11 areas sorted from largest increase to largest decrease. All changes fall between −3.6 (Boston) and +1.0 (Philadelphia), with Manhattan at +0.5 and Brooklyn at −0.2."}
 
-YOUR DESCRIPTION HERE
+Each bar shows how much an area's rent growth changed from the year before the law to the year after, in percentage points. No area changed by more than 4 points. Manhattan (+0.5) and Brooklyn (−0.2) both stayed close to zero. The biggest changes came from places outside Manhattan and Brooklyn: Boston slowed by 3.6 points, the Bronx by 1.9, and Philadelphia sped up by 1.0.
 
-```{r, plot-05-ribbon}
-#| message: false
-#| warning: false
+::: {.callout-note collapse="true" title="Design choices"}
+All bars start from the same baseline, which makes their lengths easy to compare (Heer & Bostock, 2010). The axis starts at zero so differences aren't exaggerated (Pandey et al., 2015), and the bars are sorted so the ranking reads quickly (Fygenson et al., 2023).
+:::
+
+## Inside NYC
+
+*Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).*
+
+### Chart 5: Rent Growth by Area and Year
+
+```{r, chart-05}
 #| include: false
 
-zip_band <- add_yoy(zips, "zip") |>
-  mutate(group = if_else(focus == "Other", "Other\nboroughs", "Manhattan &\nBrooklyn")) |>
+n_before <- n_distinct(county_yearly$law_year[county_yearly$start < 2023])
+
+p <- county_yearly |>
+  mutate(area = factor(area, levels = rev(area_order))) |>
+  ggplot(aes(x = law_year, y = area, fill = growth)) +
+  geom_tile(color = bg, linewidth = 1) +
+  geom_text(aes(label = sprintf("%.0f%%", growth), color = growth >= 6), size = 3.2) +
+  geom_vline(xintercept = n_before + 0.5, color = "white", linewidth = 0.6) +
+  scale_fill_viridis_c(option = "mako", begin = 0.08, end = 0.95,
+                       limits = c(0, 12), oob = scales::squish, guide = "none") +
+  scale_color_manual(values = c("TRUE" = "black", "FALSE" = "white"), guide = "none") +
+  scale_x_discrete(position = "top") +
+  labs(title = "Rent growth by area and year",
+       subtitle = "Years run September to August; white line = Local Law 18",
+       x = NULL, y = NULL) +
+  theme_project +
+  theme(panel.grid = element_blank())
+
+save_fig(p, "05-growth-heatmap.png")
+```
+
+![](/pages/project/figs/05-growth-heatmap.png){width=80% fig-alt="Heatmap of yearly rent growth for 11 areas across five September-to-August years from 2021-22 to 2025-26, with each cell labeled. Growth is highest everywhere in 2021-22, with Manhattan and Brooklyn at 18%, then drops to between 2% and 7% in 2022-23, before Local Law 18. Manhattan and Brooklyn grow 3% in the year after the law."}
+
+This heatmap shows yearly rent growth for each area, and brighter cells mean faster growth. Rents rose quickly everywhere in 2021-22 (7 to 18%), and Manhattan and Brooklyn led at 18%. The big slowdown came in 2022-23, before the law: Manhattan and Brooklyn grew 3 to 4% the year before the law and 3% the year after. Later, Manhattan's growth climbed back to 7% in 2024-25, while LA's dropped to 1% by 2025-26.
+
+::: {.callout-note collapse="true" title="Design choices"}
+Color makes timing patterns across many areas easy to spot at a glance (Albers et al., 2014). The scale runs from dark to bright because growth only runs one way (Liu & Heer, 2018), and brighter means more on the dark background (Schloss et al., 2018). The exact number is printed in each cell so readers can check values (Heer & Bostock, 2010).
+:::
+
+### Chart 6: Spread Across NYC Zip Codes
+
+```{r, chart-06}
+#| include: false
+
+d <- add_yoy(zips, "zip") |>
+  filter(date >= show_from) |>
   group_by(group, date) |>
   summarise(median = median(yoy),
             q25    = quantile(yoy, 0.25),
             q75    = quantile(yoy, 0.75),
             .groups = "drop")
 
-end_5 <- zip_band |> filter(date == max(date))
-band_colors <- c("Manhattan &\nBrooklyn" = "#56B4E9", "Other\nboroughs" = "grey60")
-
-p <- zip_band |>
+p <- d |>
   ggplot(aes(x = date, y = median, color = group, fill = group)) +
-  law_layers(label_y = max(zip_band$q75), xmax = max(zip_band$date)) +
-  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
-  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.22, color = NA) +
-  geom_line(linewidth = 1.3) +
-  geom_text_repel(data = end_5, aes(label = group), hjust = 0, nudge_x = 60,
-                  direction = "y", size = 4, fontface = "bold", segment.color = NA) +
-  scale_color_manual(values = band_colors) +
-  scale_fill_manual(values = band_colors) +
-  scale_x_date(expand = expansion(mult = c(0.01, 0.16))) +
+  law_layers(label_y = max(d$q75)) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.3) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = zip_colors) +
+  scale_fill_manual(values = zip_colors) +
   scale_y_continuous(labels = pct) +
-  labs(title = "Year-over-year rent growth across NYC zip codes",
-       subtitle = "Line = median zip code; shaded band = middle 50% of zip codes",
-       x = NULL, y = NULL, caption = caption_zori) +
-  theme_project
-
-save_plot_as_png(plot = p, file_name = "05-ribbon-zip-growth.png")
-```
-
-![](/pages/project/figs/05-ribbon-zip-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
-
-```{r, plot-06-boxplot}
-#| message: false
-#| warning: false
-#| include: false
-
-box_data <- zip_change |>
-  add_count(borough) |>
-  mutate(borough_lab = paste0(borough, "\n(", n, " zips)"),
-         borough_lab = reorder(borough_lab, shift, FUN = median))
-
-p <- box_data |>
-  ggplot(aes(x = shift, y = borough_lab, fill = focus, color = focus)) +
-  geom_vline(xintercept = 0, color = "grey55") +
-  geom_boxplot(alpha = 0.2, outlier.shape = NA, width = 0.6) +
-  geom_jitter(height = 0.15, size = 1.8, alpha = 0.75) +
-  scale_fill_manual(values = point_colors) +
-  scale_color_manual(values = point_colors) +
-  labs(title = "How much did each zip code's rent growth shift?",
-       subtitle = "Each dot is a zip code: two-year growth after the law minus two-year growth before",
-       x = "Percentage points", y = NULL, caption = caption_zori) +
-  theme_project_h
-
-save_plot_as_png(plot = p, file_name = "06-boxplot-zip-shift.png")
-```
-
-![](/pages/project/figs/06-boxplot-zip-shift.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
-
-```{r, plot-07-dumbbell-zips}
-#| message: false
-#| warning: false
-#| include: false
-
-top_zips <- zip_change |>
-  slice_max(abs(shift), n = 15) |>
-  mutate(label = reorder(paste0(zip, " (", borough, ")"), after))
-
-p <- top_zips |>
-  ggplot(aes(y = label)) +
-  geom_segment(aes(x = before, xend = after, yend = label),
-               color = after_color, linewidth = 0.9,
-               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
-  geom_point(aes(x = before), color = before_color, size = 3) +
-  scale_x_continuous(labels = pct) +
-  labs(title = "The 15 zip codes with the biggest shifts",
-       subtitle = "Gray dot = two-year growth before the law; arrow tip = two-year growth after",
-       x = "Two-year rent growth", y = NULL, caption = caption_zori) +
-  theme_project_h
-
-save_plot_as_png(plot = p, file_name = "07-dumbbell-zips.png")
-```
-
-![](/pages/project/figs/07-dumbbell-zips.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
-
-```{r, plot-08-heatmap}
-#| message: false
-#| warning: false
-#| include: false
-
-area_order <- c("Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island",
-                "Nassau", "Westchester", "Boston", "Chicago", "Philadelphia", "Los Angeles")
-
-county_yoy <- add_yoy(county, "area") |>
-  select(area, date, yoy) |>
-  complete(area, date) |>
-  mutate(area = factor(area, levels = rev(area_order)))
-
-p <- county_yoy |>
-  ggplot(aes(x = date, y = area, fill = yoy)) +
-  geom_tile(color = bg, linewidth = 0.2) +
-  geom_vline(xintercept = law_date, linetype = "dashed", color = "white", linewidth = 0.5) +
-  scale_fill_gradient2(low = "#4393C3", mid = "grey12", high = "#D6604D", midpoint = 0,
-                       limits = c(-10, 10), oob = scales::squish,
-                       breaks = c(-10, -5, 0, 5, 10), labels = pct,
-                       na.value = "grey25", name = NULL) +
-  scale_x_date(expand = c(0, 0)) +
-  labs(title = "When did rent growth heat up or cool down?",
-       subtitle = "Year-over-year rent growth each month; colors capped at ±10% so smaller changes show\nRed = faster growth, blue = slower or falling, gray = missing month",
-       x = NULL, y = NULL, caption = caption_zori) +
+  labs(title = "Rent growth across NYC zip codes",
+       subtitle = "Line = typical zip code; band = middle half of zip codes",
+       x = NULL, y = NULL) +
   theme_project +
-  theme(panel.grid = element_blank(),
-        legend.position = "right",
-        legend.key.height = unit(1.2, "cm"))
+  end_labels(filter(d, date == max(date)), "median", "group", zip_colors,
+             gap = diff(range(d$median)) * 0.09)
 
-save_plot_as_png(plot = p, file_name = "08-heatmap-growth.png")
+save_fig(p, "06-zip-spread.png")
 ```
 
-![](/pages/project/figs/08-heatmap-growth.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/06-zip-spread.png){width=80% fig-alt="Line chart with shaded bands showing year-over-year rent growth across NYC zip codes from 2022 to 2026, comparing high-Airbnb zips in Manhattan and Brooklyn with zips in the other boroughs. Lines show the typical zip code and bands show the middle half. High-Airbnb zips fall from about 21% in early 2022 to about 3% by late 2023, grow slightly slower than the other boroughs through 2024, and overlap with them from 2025 on."}
 
-YOUR DESCRIPTION HERE
+This chart shows the typical rent growth and the range across zip codes, for the high-Airbnb boroughs and for the rest of NYC. In early 2022, high-Airbnb zips varied widely, from about 11% to 30%. By late 2023, most had settled around 3% and the range was much narrower. High-Airbnb zips grew a little slower than the rest of NYC from early 2023 through 2024, a gap that started before the law, and from 2025 on the two ranges overlap almost completely.
 
-## 3. Did related measures move too?
+::: {.callout-note collapse="true" title="Design choices"}
+Shaded bands show the spread more clearly than error bars (Correll & Gleicher, 2014). Showing the range reminds non-experts that each line summarizes many zips (Padilla et al., 2015), and putting the average next to the range helps readers summarize each group accurately (Szafir et al., 2016).
+:::
 
-```{r, plot-09-area-listings}
-#| message: false
-#| warning: false
+### Chart 7: Change by Zip Code, per Borough
+
+```{r, chart-07}
 #| include: false
 
-nyc_listings <- new_listings_metro |>
+p <- zip_change |>
+  add_count(borough) |>
+  mutate(borough_lab = paste0(borough, " (", n, " zips)"),
+         borough_lab = reorder(borough_lab, shift, FUN = median)) |>
+  ggplot(aes(x = shift, y = borough_lab, color = group, fill = group)) +
+  geom_vline(xintercept = 0, color = "grey55", linewidth = 0.3) +
+  geom_boxplot(alpha = 0.12, outlier.shape = NA, width = 0.5, linewidth = 0.4) +
+  geom_jitter(height = 0.12, size = 1.3, alpha = 0.75) +
+  scale_color_manual(values = zip_colors) +
+  scale_fill_manual(values = zip_colors) +
+  labs(title = "Change in rent growth by zip code",
+       subtitle = "Each dot is a zip code: growth the year after minus the year before",
+       x = "Percentage points", y = NULL) +
+  theme_project_h
+
+save_fig(p, "07-zip-change.png")
+```
+
+![](/pages/project/figs/07-zip-change.png){width=80% fig-alt="Box plot with individual dots showing how much each NYC zip code's rent growth changed from the year before Local Law 18 to the year after, grouped by borough. Manhattan's 43 zips cluster near zero, Brooklyn's 32 zips sit slightly below zero with outliers near −14 and +7, Queens' 22 zips are spread out, the Bronx's 9 zips range from about −14 to +8, and Staten Island's 4 zips stay close to zero."}
+
+Each dot is one zip code, showing how much its rent growth changed from the year before the law to the year after, grouped by borough. Manhattan's 43 zips sit close together near zero, so almost nothing changed. Brooklyn's 32 zips are a little below zero, and one zip is far off at −14. The Bronx varies a lot, and with only 9 Bronx zips and 4 Staten Island zips, those results are less reliable.
+
+::: {.callout-note collapse="true" title="Design choices"}
+Boxplots with every dot visible show the full picture, while a bar showing only the average can mislead (Newman & Scholl, 2012; Szafir et al., 2016). Each label includes the number of zips, so readers know how much data each borough has behind it (Garcia-Retamero & Galesic, 2011).
+:::
+
+## Ripple Effects
+
+*Data: Zillow New Listings, Zillow Observed Renter Demand Index (ZORDI), and New Renter Income Needed, Zillow Research (2026).*
+
+### Chart 8: New For-Sale Listings per Year
+
+```{r, chart-08}
+#| include: false
+
+d <- new_listings_metro |>
   filter(RegionName == "New York, NY") |>
-  arrange(date) |>
-  mutate(roll = as.numeric(stats::filter(value, rep(1 / 12, 12), sides = 1)))
+  mutate(month = as.integer(format(date, "%m")),
+         year  = as.integer(format(date, "%Y")),
+         start = if_else(month >= 9, year, year - 1)) |>
+  group_by(start) |>
+  summarise(total = sum(value), months = n(), .groups = "drop") |>
+  filter(months == 12, start >= 2021) |>
+  mutate(label  = factor(paste0(start, "-", substr(start + 1, 3, 4))),
+         period = if_else(start >= 2023, "After", "Before"))
 
-end_9  <- nyc_listings |> filter(date == max(date))
-peak_9 <- nyc_listings |> filter(value == max(value))
+n_before <- sum(d$period == "Before")
 
-p <- nyc_listings |>
-  ggplot(aes(x = date)) +
-  law_layers(label_y = max(nyc_listings$value) * 1.08, xmax = max(nyc_listings$date)) +
-  geom_area(aes(y = value), fill = "grey30", alpha = 0.6) +
-  geom_line(aes(y = value), color = "grey55", linewidth = 0.5) +
-  geom_line(aes(y = roll), color = "#56B4E9", linewidth = 1.5, na.rm = TRUE) +
-  annotate("text", x = peak_9$date, y = peak_9$value, label = "Monthly listings",
-           vjust = -0.8, size = 3.8, color = "grey60") +
-  annotate("text", x = end_9$date + 60, y = end_9$roll, label = "12-month\naverage",
-           hjust = 0, size = 3.8, fontface = "bold", color = "#56B4E9") +
-  scale_x_date(expand = expansion(mult = c(0.01, 0.15))) +
-  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.12))) +
-  labs(title = "Homes newly listed for sale in the New York metro",
-       subtitle = "Monthly count of new for-sale listings, with a 12-month rolling average",
-       x = NULL, y = NULL,
-       caption = "Source: Zillow New Listings, Zillow Research") +
+p <- d |>
+  ggplot(aes(x = label, y = total, fill = period)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = scales::label_comma(accuracy = 1, scale = 1 / 1000, suffix = "k")(total)),
+            vjust = -0.6, size = 3.3, color = muted_col) +
+  geom_vline(xintercept = n_before + 0.5, color = "grey50", linewidth = 0.3) +
+  annotate("text", x = n_before + 0.5, y = max(d$total) * 1.15, label = "  Local Law 18",
+           hjust = 0, size = 3.3, color = muted_col) +
+  scale_fill_manual(values = c("Before" = "grey45", "After" = after_color)) +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.2))) +
+  labs(title = "New for-sale listings per year, New York metro",
+       x = NULL, y = NULL) +
   theme_project
 
-save_plot_as_png(plot = p, file_name = "09-area-new-listings.png")
+save_fig(p, "08-new-listings.png")
 ```
 
-![](/pages/project/figs/09-area-new-listings.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/08-new-listings.png){width=80% fig-alt="Bar chart of new for-sale listings per September-to-August year in the New York metro. Listings fall from about 208,000 in 2021-22 to 149,000 in 2022-23, before Local Law 18, then stay flat at about 144,000 to 145,000 a year from 2023-24 through 2025-26."}
 
-YOUR DESCRIPTION HERE
+This chart counts homes newly listed for sale in the New York metro each year. New listings fell from 208,000 to 149,000 before the law. After it took effect, they stayed flat at about 144,000 a year. If lots of former Airbnb owners had sold their units, we'd see a jump here, and there isn't one.
 
-```{r, plot-10-lollipop-demand}
-#| message: false
-#| warning: false
+::: {.callout-note collapse="true" title="Design choices"}
+Bars suit separate time periods like years (Zacks & Tversky, 1999). The axis starts at zero so the drop isn't exaggerated (Pandey et al., 2015), and full-year totals remove seasonal swings (McNutt et al., 2020).
+:::
+
+### Chart 9: Renter Demand
+
+```{r, chart-09}
 #| include: false
 
-zordi_change <- zordi_metro |>
+p <- zordi_metro |>
   mutate(metro = unname(metro_labels[RegionName]),
          focus = if_else(metro == "New York", "New York", "Other")) |>
   group_by(metro, focus) |>
-  summarise(d23 = value_at(value, date, "2023-08"),
-            d25 = value_at(value, date, "2025-08"),
+  summarise(d0 = value_at(value, date, law_month),
+            d1 = value_at(value, date, after_end),
             .groups = "drop") |>
-  mutate(change = (d25 / d23 - 1) * 100) |>
-  filter(!is.na(change))
-
-p <- zordi_change |>
+  mutate(change = (d1 / d0 - 1) * 100) |>
+  filter(!is.na(change)) |>
   mutate(metro = reorder(metro, change)) |>
   ggplot(aes(x = change, y = metro, color = focus)) +
-  geom_vline(xintercept = 0, color = "grey55") +
-  geom_segment(aes(x = 0, xend = change, yend = metro), linewidth = 1.1) +
-  geom_point(size = 4.5) +
-  geom_text(aes(x = change + if_else(change < 0, -2, 2),
+  geom_vline(xintercept = 0, color = "grey55", linewidth = 0.3) +
+  geom_segment(aes(x = 0, xend = change, yend = metro), linewidth = 0.7) +
+  geom_point(size = 3) +
+  geom_text(aes(x = change + if_else(change < 0, -1.5, 1.5),
                 hjust = if_else(change < 0, 1, 0),
                 label = paste0(round(change), "%")),
-            size = 3.8, color = muted_col) +
-  scale_color_manual(values = c("New York" = "#56B4E9", "Other" = "grey55")) +
-  scale_x_continuous(labels = pct, expand = expansion(mult = c(0.15, 0.05))) +
-  labs(title = "Change in renter demand after the law",
-       subtitle = "Percent change in Zillow's renter demand index, Aug 2023 to Aug 2025",
-       x = NULL, y = NULL,
-       caption = "Source: Zillow Observed Renter Demand Index (ZORDI), Zillow Research") +
+            size = 3.3, color = muted_col) +
+  scale_color_manual(values = c("New York" = highlight, "Other" = context)) +
+  scale_x_continuous(labels = pct, expand = expansion(mult = c(0.15, 0.15))) +
+  labs(title = "Change in renter demand, Aug 2023 to Aug 2024",
+       x = NULL, y = NULL) +
   theme_project_h
 
-save_plot_as_png(plot = p, file_name = "10-lollipop-demand.png")
+save_fig(p, "09-renter-demand.png")
 ```
 
-![](/pages/project/figs/10-lollipop-demand.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/09-renter-demand.png){width=80% fig-alt="Lollipop chart of the percent change in Zillow's renter demand index from August 2023 to August 2024 for five metros and the U.S. Demand falls almost everywhere, from −32% in Los Angeles to −15% in New York, with the U.S. at −23%. Chicago is the only increase, at +3%."}
 
-YOUR DESCRIPTION HERE
+This chart shows how much renter demand changed from August 2023, the month before the law, to August 2024. Demand is measured by how often people view and interact with Zillow rental listings. It fell in almost every metro, including the U.S. overall (−23%). New York fell less than most (−15%), and Chicago was the only metro where it rose (+3%). Because demand dropped almost everywhere, the likely cause is something broad, like a change in Zillow's traffic or the national market, not the NYC law.
 
-```{r, plot-11-dumbbell-income}
-#| message: false
-#| warning: false
+::: {.callout-note collapse="true" title="Design choices"}
+Placing every metro's dot on the same scale makes the values easy to compare (Heer & Bostock, 2010). The U.S. total is included as a benchmark so New York isn't judged alone (Xiong et al., 2020).
+:::
+
+### Chart 10: Income Needed to Rent
+
+```{r, chart-10}
 #| include: false
 
-income <- renter_income_metro |>
+d <- renter_income_metro |>
   mutate(metro = unname(metro_labels[RegionName])) |>
   group_by(metro) |>
-  summarise(i23 = value_at(value, date, "2023-08"),
-            i25 = value_at(value, date, "2025-08"),
+  summarise(i0 = value_at(value, date, law_month),
+            i1 = value_at(value, date, after_end),
             .groups = "drop") |>
-  mutate(metro = reorder(metro, i25),
-         diff  = i25 - i23,
+  mutate(metro = reorder(metro, i1),
+         diff  = i1 - i0,
          label = paste0(if_else(diff >= 0, "+", ""),
                         scales::label_dollar(accuracy = 0.1, scale = 1 / 1000, suffix = "k")(diff)))
 
-p <- income |>
+# New York's label in blue, matching Chart 9
+y_colors <- if_else(levels(d$metro) == "New York", highlight, muted_col)
+
+p <- d |>
   ggplot(aes(y = metro)) +
-  geom_segment(aes(x = i23, xend = i25, yend = metro),
-               color = after_color, linewidth = 0.9,
-               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
-  geom_point(aes(x = i23), color = before_color, size = 3) +
-  geom_text(aes(x = i25, label = label), hjust = -0.3, size = 3.8, color = muted_col) +
-  scale_x_continuous(labels = scales::label_dollar(), expand = expansion(mult = c(0.05, 0.14))) +
-  labs(title = "Household income needed to afford the typical rental",
-       subtitle = "Gray dot = August 2023; arrow tip = August 2025\nIncome needed to spend under 30% of income on rent",
-       x = NULL, y = NULL,
-       caption = "Source: Zillow New Renter Income Needed, Zillow Research") +
-  theme_project_h
+  geom_segment(aes(x = i0, xend = i1, yend = metro),
+               color = after_color, linewidth = 0.6,
+               arrow = arrow(length = unit(0.12, "cm"), type = "closed")) +
+  geom_point(aes(x = i0), color = before_color, size = 2.2) +
+  geom_text(aes(x = i1, label = label), hjust = -0.3, size = 3.3, color = muted_col) +
+  scale_x_continuous(labels = scales::label_dollar(scale = 1 / 1000, suffix = "k"),
+                     breaks = seq(70000, 130000, 10000),
+                     expand = expansion(mult = c(0.05, 0.05))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Income needed to afford the typical rental",
+       subtitle = "Gray dot = August 2023, arrow tip = August 2024",
+       x = NULL, y = NULL) +
+  theme_project_h +
+  theme(axis.text.y = element_text(color = y_colors),
+        plot.margin = margin(15, 70, 10, 15))
 
-save_plot_as_png(plot = p, file_name = "11-dumbbell-income.png")
+save_fig(p, "10-income-needed.png")
 ```
 
-![](/pages/project/figs/11-dumbbell-income.png){width=70% fig-alt="YOUR ALT TEXT"}
+![](/pages/project/figs/10-income-needed.png){width=80% fig-alt="Dumbbell chart of the household income needed to afford the typical rental in August 2023 and August 2024 for five metros and the U.S. New York needs the most, rising from about $120,000 to $125,000, the largest increase at $4,500, followed by Boston at $4,000. The U.S. rises $2,100."}
 
-YOUR DESCRIPTION HERE
+This chart shows how much a household needs to earn to spend less than 30% of its income on the typical rent, before and after the law. New York requires the highest income of any metro shown, about $120,000 in August 2023 and $125,000 a year later. It also had the biggest increase, $4,500 in a single year. Boston was close behind at +$4,000, and the U.S. overall rose $2,100.
 
-## 4. How much was the law?
-
-```{r, plot-12-scatter}
-#| message: false
-#| warning: false
-#| include: false
-
-lims <- range(c(zip_change$before, zip_change$after))
-
-p <- zip_change |>
-  ggplot(aes(x = before, y = after, color = focus)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
-  geom_point(data = ~ filter(.x, focus == "Other"), size = 2.2, alpha = 0.7) +
-  geom_point(data = ~ filter(.x, focus != "Other"), size = 2.6, alpha = 0.9) +
-  scale_color_manual(values = point_colors,
-                     breaks = c("Manhattan", "Brooklyn", "Other"),
-                     labels = c("Manhattan", "Brooklyn", "Other boroughs")) +
-  scale_x_continuous(labels = pct) +
-  scale_y_continuous(labels = pct) +
-  coord_cartesian(xlim = lims, ylim = lims) +
-  labs(title = "Each zip code's rent growth, before vs. after",
-       subtitle = "Each dot is a zip code. Dashed line = same growth in both periods;\ndots below it grew more slowly after the law than before",
-       x = "Growth before (Aug 2021 to Aug 2023)",
-       y = "Growth after (Aug 2023 to Aug 2025)",
-       color = NULL, caption = caption_zori) +
-  theme_project +
-  theme(legend.position = "top",
-        panel.grid.major.x = element_line(color = grid_col, linewidth = 0.4),
-        axis.title.y = element_text(margin = margin(r = 10)))
-
-save_plot_as_png(plot = p, file_name = "12-scatter-zips.png")
-```
-
-![](/pages/project/figs/12-scatter-zips.png){width=70% fig-alt="YOUR ALT TEXT"}
-
-YOUR DESCRIPTION HERE
+::: {.callout-note collapse="true" title="Design choices"}
+Putting both values on one row makes the change easy to see (Matlen et al., 2020). I showed the result as income because general readers understand dollars more easily than an index (Nobre et al., 2024).
+:::
 
 ## Summary
 
-YOUR SUMMARY HERE
+The goal of this project was to see whether NYC's short-term rental law lowered rents where Airbnb was most common. Based on Zillow data, the answer so far is no. Rent growth in Manhattan and Brooklyn had already cooled sharply before the law started, then stayed about the same in the year after, while every comparison group slowed slightly. By 2025-26, the high-Airbnb areas had the fastest rent growth of the four groups. Zip-level data points the same way: the high-Airbnb zips were already growing a bit slower than the rest of the city before the law, with no clear extra drop after enforcement. There was also no wave of former rentals going up for sale, and New York's affordability got worse, with the income needed to rent rising more there than in any other metro shown.
 
-## Data and Methods
+These results don't mean the law did nothing. ZORI leaves out rent-stabilized units and what current tenants pay, smoothing blurs exact timing, and the number of units returned to the market may simply be too small to show up in citywide rent trends. Other forces, like interest rates and the post-pandemic rebound, likely swamp any effect from the law. Because these charts are descriptive, they show patterns, not cause and effect. Still, if the law was meant to make renting noticeably more affordable, that hasn't shown up in the data yet.
 
-YOUR TEXT HERE
+## Data Sources
+
+- Zillow Research. (2026). *Zillow Observed Rent Index (ZORI), All Homes Plus Multifamily, smoothed* [County and ZIP code data]. Retrieved December 2026 from <https://www.zillow.com/research/data/>
+- Zillow Research. (2026). *New Listings, all homes, smoothed* [Metro data]. Retrieved December 2026 from <https://www.zillow.com/research/data/>
+- Zillow Research. (2026). *Zillow Observed Renter Demand Index (ZORDI)* [Metro data]. Retrieved December 2026 from <https://www.zillow.com/research/data/>
+- Zillow Research. (2026). *New Renter Income Needed* [Metro data]. Retrieved December 2026 from <https://www.zillow.com/research/data/>
+- NYC Office of Special Enforcement. (2023). *Short-term rental registration (Local Law 18 of 2022)*
 
 ## References
 
-YOUR CITATIONS HERE
+- Albers, D., Correll, M., & Gleicher, M. (2014). Task-driven evaluation of aggregation in time series visualization. *Proceedings of CHI*.
+- Boger, T., Most, S. B., & Franconeri, S. L. (2021). Jurassic Mark: Inattentional blindness for a datasaurus reveals that visualizations are explored, not seen. *IEEE VIS*.
+- Correll, M., & Gleicher, M. (2014). Error bars considered harmful: Exploring alternate encodings for mean and error. *IEEE Transactions on Visualization and Computer Graphics*.
+- Fygenson, R., Franconeri, S., & Bertini, E. (2023). The arrangement of marks impacts afforded messages: Ordering, partitioning, spacing, and coloring in bar charts. *IEEE Transactions on Visualization and Computer Graphics*.
+- Garcia-Retamero, R., & Galesic, M. (2011). Using plausible group sizes to communicate information about medical risks. *Patient Education and Counseling*.
+- Heer, J., & Bostock, M. (2010). Crowdsourcing graphical perception: Using Mechanical Turk to assess visualization design. *Proceedings of CHI*.
+- Huestegge, L., & Philipp, A. M. (2011). Effects of spatial compatibility on integration processes in graph comprehension. *Attention, Perception, & Psychophysics*.
+- Liu, Y., & Heer, J. (2018). Somewhere over the rainbow: An empirical assessment of quantitative colormaps. *Proceedings of CHI*.
+- Matlen, B. J., Gentner, D., & Franconeri, S. L. (2020). Spatial alignment facilitates visual comparison. *Journal of Experimental Child Psychology*.
+- McNutt, A., Kindlmann, G., & Correll, M. (2020). Surfacing visualization mirages. *Proceedings of CHI*.
+- Michal, A. L., & Franconeri, S. L. (2017). Visual routines are associated with specific graph interpretations. *Cognitive Research: Principles and Implications*.
+- Newman, G. E., & Scholl, B. J. (2012). Bar graphs depicting averages are perceptually misinterpreted: The within-the-bar bias. *Psychonomic Bulletin & Review*.
+- Nobre, C., et al. (2024). Reading between the pixels: Investigating the barriers to visualization literacy. *Proceedings of CHI*.
+- Padilla, L., et al. (2015). The influence of different graphical displays on nonexpert decision making under uncertainty. *Journal of Experimental Psychology: Applied*.
+- Pandey, A. V., Rall, K., Satterthwaite, M. L., Nov, O., & Bertini, E. (2015). How deceptive are deceptive visualizations? *Proceedings of CHI*.
+- Schloss, K. B., Gramazio, C. C., Silverman, A. T., Parker, M. L., & Wang, A. S. (2018). Mapping color to meaning in colormap data visualizations. *IEEE Transactions on Visualization and Computer Graphics*.
+- Szafir, D. A., Haroz, S., Gleicher, M., & Franconeri, S. L. (2016). Four types of ensemble coding in data visualizations. *Journal of Vision*.
+- Witt, J. K. (2019). Graph construction: An empirical investigation on setting the range of the y-axis. *Meta-Psychology*.
+- Xiong, C., van Weelden, L., & Franconeri, S. (2020). The curse of knowledge in visual data communication. *IEEE Transactions on Visualization and Computer Graphics*.
+- Zacks, J., & Tversky, B. (1999). Bars and lines: A study of graphic communication. *Memory & Cognition*.
 
 ## Integrity Statement
 
-YOUR STATEMENT HERE
+I only used AI for graphs and design choices. I was able to analyse and do the writeups myself. 
+

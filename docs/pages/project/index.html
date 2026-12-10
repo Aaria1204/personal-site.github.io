@@ -151,59 +151,282 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>YOUR INTRODUCTION HERE</p>
-</section>
-<section id="rents-before-and-after-the-law" class="level2">
-<h2 class="anchored" data-anchor-id="rents-before-and-after-the-law">1. Rents before and after the law</h2>
-<p><img src="../../pages/project/figs/01-county-rents.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/02-indexed-rents.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/03-slope-growth.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-</section>
-<section id="which-neighborhoods-changed-most" class="level2">
-<h2 class="anchored" data-anchor-id="which-neighborhoods-changed-most">2. Which neighborhoods changed most?</h2>
-<p><img src="../../pages/project/figs/04-diverging-shift.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/05-ribbon-zip-growth.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/06-boxplot-zip-shift.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/07-dumbbell-zips.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/08-heatmap-growth.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-</section>
-<section id="did-related-measures-move-too" class="level2">
-<h2 class="anchored" data-anchor-id="did-related-measures-move-too">3. Did related measures move too?</h2>
-<p><img src="../../pages/project/figs/09-area-new-listings.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/10-lollipop-demand.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-<p><img src="../../pages/project/figs/11-dumbbell-income.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-</section>
-<section id="how-much-was-the-law" class="level2">
-<h2 class="anchored" data-anchor-id="how-much-was-the-law">4. How much was the law?</h2>
-<p><img src="../../pages/project/figs/12-scatter-zips.png" class="img-fluid" style="width:70.0%" alt="YOUR ALT TEXT"></p>
-<p>YOUR DESCRIPTION HERE</p>
-</section>
-<section id="summary" class="level2">
-<h2 class="anchored" data-anchor-id="summary">Summary</h2>
-<p>YOUR SUMMARY HERE</p>
+<p>In September 2023, New York City started enforcing Local Law 18, which requires short-term rental hosts to register with the city and bans most whole-apartment stays under 30 days (NYC Office of Special Enforcement, 2023). Supporters argued that this would return thousands of apartments to the long-term market and ease pressure on rents. This project checks whether that happened. It looks at rents, home listings, renter demand, and affordability in the year before the law (September 2022 to August 2023) and the year after (September 2023 to August 2024), with later years added for context. The focus is Manhattan and Brooklyn, where Airbnb activity was most concentrated. They are compared with the rest of NYC, the nearby suburbs, and other large U.S. cities. If the law freed up a meaningful number of homes, rent growth in the high-Airbnb areas should have slowed more than it did everywhere else.</p>
 </section>
 <section id="data-and-methods" class="level2">
 <h2 class="anchored" data-anchor-id="data-and-methods">Data and Methods</h2>
-<p>YOUR TEXT HERE</p>
+<p>All data comes from Zillow Research (2026). Rents come from the Zillow Observed Rent Index (ZORI), which tracks typical asking rents for market-rate listings at the county and zip code level. Charts 8 to 10 use Zillow’s metro-level data on new for-sale listings, renter demand (ZORDI), and the income needed to afford the typical rent. Counties are grouped into four categories: High-Airbnb NYC (Manhattan, Brooklyn), Other NYC boroughs (Queens, Bronx, Staten Island), NYC suburbs (Nassau, Westchester), and Other big cities (Boston, Chicago, Philadelphia, Los Angeles). Group values are simple averages of their counties. Yearly figures run from September to August so that each year lines up with the law’s start date. The zip-level charts use the 110 NYC zip codes with complete data.</p>
+<p>This approach has a few limits. ZORI measures asking rents for new market-rate leases, so it leaves out rent-stabilized apartments, which make up a large share of NYC housing, and it doesn’t show what current tenants pay. Zillow smooths all of these series, so month-to-month timing is approximate (McNutt et al., 2020). The metro-level charts also include suburbs and North Jersey, not just the five boroughs.</p>
+</section>
+<section id="the-big-picture" class="level2">
+<h2 class="anchored" data-anchor-id="the-big-picture">The Big Picture</h2>
+<p><em>Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).</em></p>
+<section id="chart-1-rent-growth-2022-to-2026" class="level3">
+<h3 class="anchored" data-anchor-id="chart-1-rent-growth-2022-to-2026">Chart 1: Rent Growth, 2022 to 2026</h3>
+<p><img src="../../pages/project/figs/01-rent-growth.png" class="img-fluid" style="width:80.0%" alt="Line chart of year-over-year rent growth from 2022 to 2026 for four groups: high-Airbnb NYC (Manhattan and Brooklyn), other NYC boroughs, NYC suburbs, and other big cities. High-Airbnb NYC growth peaks near 24% in early 2022, falls below 5% by mid-2023 before Local Law 18 took effect in September 2023, then rises to about 6%, the highest of the four groups by 2026. The other groups stay between about 2.5% and 11%."></p>
+<p>This chart shows how much rents rose each month compared with the same month a year earlier, for each of the four groups. In early 2022, rents in Manhattan and Brooklyn were up about 24% from a year before. That growth had already fallen below 5% by mid-2023, before the law took effect. It reached a low of about 2.5% in early 2024, then rose to about 6% and was the highest of the four groups by 2025-26. The other groups stayed between about 2.5 and 11% the whole time.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>I used lines because they make trends over time easy to read (Zacks &amp; Tversky, 1999). The high-Airbnb group is in blue and the comparison groups are in gray, so the eye goes to the main group first (Michal &amp; Franconeri, 2017). Each line is labeled at its end instead of in a legend (Huestegge &amp; Philipp, 2011). Notes on the chart point to key moments like the law’s start date (Boger et al., 2021), and the y-axis range is set to fit the data (Witt, 2019).</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="did-nyc-diverge-from-similar-places" class="level2">
+<h2 class="anchored" data-anchor-id="did-nyc-diverge-from-similar-places">Did NYC Diverge From Similar Places?</h2>
+<p><em>Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).</em></p>
+<section id="chart-2-year-before-vs.-year-after" class="level3">
+<h3 class="anchored" data-anchor-id="chart-2-year-before-vs.-year-after">Chart 2: Year Before vs.&nbsp;Year After</h3>
+<p><img src="../../pages/project/figs/02-before-after.png" class="img-fluid" style="width:80.0%" alt="Slope chart comparing average rent growth in the year before Local Law 18 (September 2022 to August 2023) and the year after (September 2023 to August 2024) for four groups. High-Airbnb NYC barely changes, from 3.1% to 3.2%, while other NYC boroughs fall from 6.2% to 5.5%, NYC suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%."></p>
+<p>This chart compares average rent growth in the year before the law with the year after. In Manhattan and Brooklyn it went from 3.1% to 3.2%, so it barely moved. Every comparison group slowed a little: Other NYC boroughs went from 6.2% to 5.5%, the suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%. The high-Airbnb areas started as the slowest-growing group and ended third of four. If the law had cooled rents, we’d expect the opposite.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The two values sit in aligned columns, which makes before vs.&nbsp;after the obvious comparison (Matlen et al., 2020; Fygenson et al., 2023). One-year windows keep the unusual 2022 rebound out of the “before” number (McNutt et al., 2020).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-3-rent-change-since-august-2023" class="level3">
+<h3 class="anchored" data-anchor-id="chart-3-rent-change-since-august-2023">Chart 3: Rent Change Since August 2023</h3>
+<p><img src="../../pages/project/figs/03-rent-index.png" class="img-fluid" style="width:80.0%" alt="Line chart of rent for four groups, indexed so each equals 100 in August 2023, the month before Local Law 18. High-Airbnb NYC dips to about 97 in early 2024, below the other groups, then catches up by late 2026 to about 115, tied with other NYC boroughs. Other big cities rise the least, to about 109."></p>
+<p>This chart sets every group’s rent to 100 in August 2023, the month before the law started, so each line shows how much rents changed after that point. Manhattan and Brooklyn dipped to about 97 in early 2024 and were briefly below the other groups. They caught up by late 2026 and end around 115, tied with the other NYC boroughs. Other big cities rose the least and end around 109.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Starting every group at 100 removes the fact that NYC rents are much higher to begin with, so the chart only shows change. The starting month is stated because that choice affects how the chart reads (McNutt et al., 2020). Colors and style match Chart 1, so readers don’t have to learn the chart again (Matlen et al., 2020).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-4-did-rent-growth-speed-up-or-slow-down" class="level3">
+<h3 class="anchored" data-anchor-id="chart-4-did-rent-growth-speed-up-or-slow-down">Chart 4: Did Rent Growth Speed Up or Slow Down?</h3>
+<p><img src="../../pages/project/figs/04-growth-change.png" class="img-fluid" style="width:80.0%" alt="Horizontal bar chart of the change in rent growth, in percentage points, from the year before Local Law 18 to the year after, for 11 areas sorted from largest increase to largest decrease. All changes fall between −3.6 (Boston) and +1.0 (Philadelphia), with Manhattan at +0.5 and Brooklyn at −0.2."></p>
+<p>Each bar shows how much an area’s rent growth changed from the year before the law to the year after, in percentage points. No area changed by more than 4 points. Manhattan (+0.5) and Brooklyn (−0.2) both stayed close to zero. The biggest changes came from places outside Manhattan and Brooklyn: Boston slowed by 3.6 points, the Bronx by 1.9, and Philadelphia sped up by 1.0.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>All bars start from the same baseline, which makes their lengths easy to compare (Heer &amp; Bostock, 2010). The axis starts at zero so differences aren’t exaggerated (Pandey et al., 2015), and the bars are sorted so the ranking reads quickly (Fygenson et al., 2023).</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="inside-nyc" class="level2">
+<h2 class="anchored" data-anchor-id="inside-nyc">Inside NYC</h2>
+<p><em>Data: Zillow Observed Rent Index (ZORI), Zillow Research (2026).</em></p>
+<section id="chart-5-rent-growth-by-area-and-year" class="level3">
+<h3 class="anchored" data-anchor-id="chart-5-rent-growth-by-area-and-year">Chart 5: Rent Growth by Area and Year</h3>
+<p><img src="../../pages/project/figs/05-growth-heatmap.png" class="img-fluid" style="width:80.0%" alt="Heatmap of yearly rent growth for 11 areas across five September-to-August years from 2021-22 to 2025-26, with each cell labeled. Growth is highest everywhere in 2021-22, with Manhattan and Brooklyn at 18%, then drops to between 2% and 7% in 2022-23, before Local Law 18. Manhattan and Brooklyn grow 3% in the year after the law."></p>
+<p>This heatmap shows yearly rent growth for each area, and brighter cells mean faster growth. Rents rose quickly everywhere in 2021-22 (7 to 18%), and Manhattan and Brooklyn led at 18%. The big slowdown came in 2022-23, before the law: Manhattan and Brooklyn grew 3 to 4% the year before the law and 3% the year after. Later, Manhattan’s growth climbed back to 7% in 2024-25, while LA’s dropped to 1% by 2025-26.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Color makes timing patterns across many areas easy to spot at a glance (Albers et al., 2014). The scale runs from dark to bright because growth only runs one way (Liu &amp; Heer, 2018), and brighter means more on the dark background (Schloss et al., 2018). The exact number is printed in each cell so readers can check values (Heer &amp; Bostock, 2010).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-6-spread-across-nyc-zip-codes" class="level3">
+<h3 class="anchored" data-anchor-id="chart-6-spread-across-nyc-zip-codes">Chart 6: Spread Across NYC Zip Codes</h3>
+<p><img src="../../pages/project/figs/06-zip-spread.png" class="img-fluid" style="width:80.0%" alt="Line chart with shaded bands showing year-over-year rent growth across NYC zip codes from 2022 to 2026, comparing high-Airbnb zips in Manhattan and Brooklyn with zips in the other boroughs. Lines show the typical zip code and bands show the middle half. High-Airbnb zips fall from about 21% in early 2022 to about 3% by late 2023, grow slightly slower than the other boroughs through 2024, and overlap with them from 2025 on."></p>
+<p>This chart shows the typical rent growth and the range across zip codes, for the high-Airbnb boroughs and for the rest of NYC. In early 2022, high-Airbnb zips varied widely, from about 11% to 30%. By late 2023, most had settled around 3% and the range was much narrower. High-Airbnb zips grew a little slower than the rest of NYC from early 2023 through 2024, a gap that started before the law, and from 2025 on the two ranges overlap almost completely.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Shaded bands show the spread more clearly than error bars (Correll &amp; Gleicher, 2014). Showing the range reminds non-experts that each line summarizes many zips (Padilla et al., 2015), and putting the average next to the range helps readers summarize each group accurately (Szafir et al., 2016).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-7-change-by-zip-code-per-borough" class="level3">
+<h3 class="anchored" data-anchor-id="chart-7-change-by-zip-code-per-borough">Chart 7: Change by Zip Code, per Borough</h3>
+<p><img src="../../pages/project/figs/07-zip-change.png" class="img-fluid" style="width:80.0%" alt="Box plot with individual dots showing how much each NYC zip code's rent growth changed from the year before Local Law 18 to the year after, grouped by borough. Manhattan's 43 zips cluster near zero, Brooklyn's 32 zips sit slightly below zero with outliers near −14 and +7, Queens' 22 zips are spread out, the Bronx's 9 zips range from about −14 to +8, and Staten Island's 4 zips stay close to zero."></p>
+<p>Each dot is one zip code, showing how much its rent growth changed from the year before the law to the year after, grouped by borough. Manhattan’s 43 zips sit close together near zero, so almost nothing changed. Brooklyn’s 32 zips are a little below zero, and one zip is far off at −14. The Bronx varies a lot, and with only 9 Bronx zips and 4 Staten Island zips, those results are less reliable.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Boxplots with every dot visible show the full picture, while a bar showing only the average can mislead (Newman &amp; Scholl, 2012; Szafir et al., 2016). Each label includes the number of zips, so readers know how much data each borough has behind it (Garcia-Retamero &amp; Galesic, 2011).</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="ripple-effects" class="level2">
+<h2 class="anchored" data-anchor-id="ripple-effects">Ripple Effects</h2>
+<p><em>Data: Zillow New Listings, Zillow Observed Renter Demand Index (ZORDI), and New Renter Income Needed, Zillow Research (2026).</em></p>
+<section id="chart-8-new-for-sale-listings-per-year" class="level3">
+<h3 class="anchored" data-anchor-id="chart-8-new-for-sale-listings-per-year">Chart 8: New For-Sale Listings per Year</h3>
+<p><img src="../../pages/project/figs/08-new-listings.png" class="img-fluid" style="width:80.0%" alt="Bar chart of new for-sale listings per September-to-August year in the New York metro. Listings fall from about 208,000 in 2021-22 to 149,000 in 2022-23, before Local Law 18, then stay flat at about 144,000 to 145,000 a year from 2023-24 through 2025-26."></p>
+<p>This chart counts homes newly listed for sale in the New York metro each year. New listings fell from 208,000 to 149,000 before the law. After it took effect, they stayed flat at about 144,000 a year. If lots of former Airbnb owners had sold their units, we’d see a jump here, and there isn’t one.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Bars suit separate time periods like years (Zacks &amp; Tversky, 1999). The axis starts at zero so the drop isn’t exaggerated (Pandey et al., 2015), and full-year totals remove seasonal swings (McNutt et al., 2020).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-9-renter-demand" class="level3">
+<h3 class="anchored" data-anchor-id="chart-9-renter-demand">Chart 9: Renter Demand</h3>
+<p><img src="../../pages/project/figs/09-renter-demand.png" class="img-fluid" style="width:80.0%" alt="Lollipop chart of the percent change in Zillow's renter demand index from August 2023 to August 2024 for five metros and the U.S. Demand falls almost everywhere, from −32% in Los Angeles to −15% in New York, with the U.S. at −23%. Chicago is the only increase, at +3%."></p>
+<p>This chart shows how much renter demand changed from August 2023, the month before the law, to August 2024. Demand is measured by how often people view and interact with Zillow rental listings. It fell in almost every metro, including the U.S. overall (−23%). New York fell less than most (−15%), and Chicago was the only metro where it rose (+3%). Because demand dropped almost everywhere, the likely cause is something broad, like a change in Zillow’s traffic or the national market, not the NYC law.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Placing every metro’s dot on the same scale makes the values easy to compare (Heer &amp; Bostock, 2010). The U.S. total is included as a benchmark so New York isn’t judged alone (Xiong et al., 2020).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chart-10-income-needed-to-rent" class="level3">
+<h3 class="anchored" data-anchor-id="chart-10-income-needed-to-rent">Chart 10: Income Needed to Rent</h3>
+<p><img src="../../pages/project/figs/10-income-needed.png" class="img-fluid" style="width:80.0%" alt="Dumbbell chart of the household income needed to afford the typical rental in August 2023 and August 2024 for five metros and the U.S. New York needs the most, rising from about $120,000 to $125,000, the largest increase at $4,500, followed by Boston at $4,000. The U.S. rises $2,100."></p>
+<p>This chart shows how much a household needs to earn to spend less than 30% of its income on the typical rent, before and after the law. New York requires the highest income of any metro shown, about $120,000 in August 2023 and $125,000 a year later. It also had the biggest increase, $4,500 in a single year. Boston was close behind at +$4,000, and the U.S. overall rose $2,100.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Design choices">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Design choices
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Putting both values on one row makes the change easy to see (Matlen et al., 2020). I showed the result as income because general readers understand dollars more easily than an index (Nobre et al., 2024).</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>The goal of this project was to see whether NYC’s short-term rental law lowered rents where Airbnb was most common. Based on Zillow data, the answer so far is no. Rent growth in Manhattan and Brooklyn had already cooled sharply before the law started, then stayed about the same in the year after, while every comparison group slowed slightly. By 2025-26, the high-Airbnb areas had the fastest rent growth of the four groups. Zip-level data points the same way: the high-Airbnb zips were already growing a bit slower than the rest of the city before the law, with no clear extra drop after enforcement. There was also no wave of former rentals going up for sale, and New York’s affordability got worse, with the income needed to rent rising more there than in any other metro shown.</p>
+<p>These results don’t mean the law did nothing. ZORI leaves out rent-stabilized units and what current tenants pay, smoothing blurs exact timing, and the number of units returned to the market may simply be too small to show up in citywide rent trends. Other forces, like interest rates and the post-pandemic rebound, likely swamp any effect from the law. Because these charts are descriptive, they show patterns, not cause and effect. Still, if the law was meant to make renting noticeably more affordable, that hasn’t shown up in the data yet.</p>
+</section>
+<section id="data-sources" class="level2">
+<h2 class="anchored" data-anchor-id="data-sources">Data Sources</h2>
+<ul>
+<li>Zillow Research. (2026). <em>Zillow Observed Rent Index (ZORI), All Homes Plus Multifamily, smoothed</em> [County and ZIP code data]. Retrieved December 2026 from <a href="https://www.zillow.com/research/data/" class="uri">https://www.zillow.com/research/data/</a></li>
+<li>Zillow Research. (2026). <em>New Listings, all homes, smoothed</em> [Metro data]. Retrieved December 2026 from <a href="https://www.zillow.com/research/data/" class="uri">https://www.zillow.com/research/data/</a></li>
+<li>Zillow Research. (2026). <em>Zillow Observed Renter Demand Index (ZORDI)</em> [Metro data]. Retrieved December 2026 from <a href="https://www.zillow.com/research/data/" class="uri">https://www.zillow.com/research/data/</a></li>
+<li>Zillow Research. (2026). <em>New Renter Income Needed</em> [Metro data]. Retrieved December 2026 from <a href="https://www.zillow.com/research/data/" class="uri">https://www.zillow.com/research/data/</a></li>
+<li>NYC Office of Special Enforcement. (2023). <em>Short-term rental registration (Local Law 18 of 2022)</em></li>
+</ul>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<p>YOUR CITATIONS HERE</p>
+<ul>
+<li>Albers, D., Correll, M., &amp; Gleicher, M. (2014). Task-driven evaluation of aggregation in time series visualization. <em>Proceedings of CHI</em>.</li>
+<li>Boger, T., Most, S. B., &amp; Franconeri, S. L. (2021). Jurassic Mark: Inattentional blindness for a datasaurus reveals that visualizations are explored, not seen. <em>IEEE VIS</em>.</li>
+<li>Correll, M., &amp; Gleicher, M. (2014). Error bars considered harmful: Exploring alternate encodings for mean and error. <em>IEEE Transactions on Visualization and Computer Graphics</em>.</li>
+<li>Fygenson, R., Franconeri, S., &amp; Bertini, E. (2023). The arrangement of marks impacts afforded messages: Ordering, partitioning, spacing, and coloring in bar charts. <em>IEEE Transactions on Visualization and Computer Graphics</em>.</li>
+<li>Garcia-Retamero, R., &amp; Galesic, M. (2011). Using plausible group sizes to communicate information about medical risks. <em>Patient Education and Counseling</em>.</li>
+<li>Heer, J., &amp; Bostock, M. (2010). Crowdsourcing graphical perception: Using Mechanical Turk to assess visualization design. <em>Proceedings of CHI</em>.</li>
+<li>Huestegge, L., &amp; Philipp, A. M. (2011). Effects of spatial compatibility on integration processes in graph comprehension. <em>Attention, Perception, &amp; Psychophysics</em>.</li>
+<li>Liu, Y., &amp; Heer, J. (2018). Somewhere over the rainbow: An empirical assessment of quantitative colormaps. <em>Proceedings of CHI</em>.</li>
+<li>Matlen, B. J., Gentner, D., &amp; Franconeri, S. L. (2020). Spatial alignment facilitates visual comparison. <em>Journal of Experimental Child Psychology</em>.</li>
+<li>McNutt, A., Kindlmann, G., &amp; Correll, M. (2020). Surfacing visualization mirages. <em>Proceedings of CHI</em>.</li>
+<li>Michal, A. L., &amp; Franconeri, S. L. (2017). Visual routines are associated with specific graph interpretations. <em>Cognitive Research: Principles and Implications</em>.</li>
+<li>Newman, G. E., &amp; Scholl, B. J. (2012). Bar graphs depicting averages are perceptually misinterpreted: The within-the-bar bias. <em>Psychonomic Bulletin &amp; Review</em>.</li>
+<li>Nobre, C., et al.&nbsp;(2024). Reading between the pixels: Investigating the barriers to visualization literacy. <em>Proceedings of CHI</em>.</li>
+<li>Padilla, L., et al.&nbsp;(2015). The influence of different graphical displays on nonexpert decision making under uncertainty. <em>Journal of Experimental Psychology: Applied</em>.</li>
+<li>Pandey, A. V., Rall, K., Satterthwaite, M. L., Nov, O., &amp; Bertini, E. (2015). How deceptive are deceptive visualizations? <em>Proceedings of CHI</em>.</li>
+<li>Schloss, K. B., Gramazio, C. C., Silverman, A. T., Parker, M. L., &amp; Wang, A. S. (2018). Mapping color to meaning in colormap data visualizations. <em>IEEE Transactions on Visualization and Computer Graphics</em>.</li>
+<li>Szafir, D. A., Haroz, S., Gleicher, M., &amp; Franconeri, S. L. (2016). Four types of ensemble coding in data visualizations. <em>Journal of Vision</em>.</li>
+<li>Witt, J. K. (2019). Graph construction: An empirical investigation on setting the range of the y-axis. <em>Meta-Psychology</em>.</li>
+<li>Xiong, C., van Weelden, L., &amp; Franconeri, S. (2020). The curse of knowledge in visual data communication. <em>IEEE Transactions on Visualization and Computer Graphics</em>.</li>
+<li>Zacks, J., &amp; Tversky, B. (1999). Bars and lines: A study of graphic communication. <em>Memory &amp; Cognition</em>.</li>
+</ul>
 </section>
 <section id="integrity-statement" class="level2">
 <h2 class="anchored" data-anchor-id="integrity-statement">Integrity Statement</h2>
-<p>YOUR STATEMENT HERE</p>
+<p>I only used AI for graphs and design choices. I was able to analyse and do the writeups myself.</p>
 
 
 </section>

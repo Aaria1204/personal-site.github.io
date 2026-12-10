@@ -4,70 +4,77 @@
     "href": "pages/project/index.html",
     "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
     "section": "",
-    "text": "YOUR INTRODUCTION HERE"
+    "text": "In September 2023, New York City started enforcing Local Law 18, which requires short-term rental hosts to register with the city and bans most whole-apartment stays under 30 days (NYC Office of Special Enforcement, 2023). Supporters argued that this would return thousands of apartments to the long-term market and ease pressure on rents. This project checks whether that happened. It looks at rents, home listings, renter demand, and affordability in the year before the law (September 2022 to August 2023) and the year after (September 2023 to August 2024), with later years added for context. The focus is Manhattan and Brooklyn, where Airbnb activity was most concentrated. They are compared with the rest of NYC, the nearby suburbs, and other large U.S. cities. If the law freed up a meaningful number of homes, rent growth in the high-Airbnb areas should have slowed more than it did everywhere else."
   },
   {
     "objectID": "pages/project/index.html#introduction",
     "href": "pages/project/index.html#introduction",
     "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
     "section": "",
-    "text": "YOUR INTRODUCTION HERE"
-  },
-  {
-    "objectID": "pages/project/index.html#rents-before-and-after-the-law",
-    "href": "pages/project/index.html#rents-before-and-after-the-law",
-    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
-    "section": "1. Rents before and after the law",
-    "text": "1. Rents before and after the law\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE"
-  },
-  {
-    "objectID": "pages/project/index.html#which-neighborhoods-changed-most",
-    "href": "pages/project/index.html#which-neighborhoods-changed-most",
-    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
-    "section": "2. Which neighborhoods changed most?",
-    "text": "2. Which neighborhoods changed most?\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE"
-  },
-  {
-    "objectID": "pages/project/index.html#did-related-measures-move-too",
-    "href": "pages/project/index.html#did-related-measures-move-too",
-    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
-    "section": "3. Did related measures move too?",
-    "text": "3. Did related measures move too?\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE\n\nYOUR DESCRIPTION HERE"
-  },
-  {
-    "objectID": "pages/project/index.html#how-much-was-the-law",
-    "href": "pages/project/index.html#how-much-was-the-law",
-    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
-    "section": "4. How much was the law?",
-    "text": "4. How much was the law?\n\nYOUR DESCRIPTION HERE"
-  },
-  {
-    "objectID": "pages/project/index.html#summary",
-    "href": "pages/project/index.html#summary",
-    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
-    "section": "Summary",
-    "text": "Summary\nYOUR SUMMARY HERE"
+    "text": "In September 2023, New York City started enforcing Local Law 18, which requires short-term rental hosts to register with the city and bans most whole-apartment stays under 30 days (NYC Office of Special Enforcement, 2023). Supporters argued that this would return thousands of apartments to the long-term market and ease pressure on rents. This project checks whether that happened. It looks at rents, home listings, renter demand, and affordability in the year before the law (September 2022 to August 2023) and the year after (September 2023 to August 2024), with later years added for context. The focus is Manhattan and Brooklyn, where Airbnb activity was most concentrated. They are compared with the rest of NYC, the nearby suburbs, and other large U.S. cities. If the law freed up a meaningful number of homes, rent growth in the high-Airbnb areas should have slowed more than it did everywhere else."
   },
   {
     "objectID": "pages/project/index.html#data-and-methods",
     "href": "pages/project/index.html#data-and-methods",
     "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
     "section": "Data and Methods",
-    "text": "Data and Methods\nYOUR TEXT HERE"
+    "text": "Data and Methods\nAll data comes from Zillow Research (2026). Rents come from the Zillow Observed Rent Index (ZORI), which tracks typical asking rents for market-rate listings at the county and zip code level. Charts 8 to 10 use Zillow’s metro-level data on new for-sale listings, renter demand (ZORDI), and the income needed to afford the typical rent. Counties are grouped into four categories: High-Airbnb NYC (Manhattan, Brooklyn), Other NYC boroughs (Queens, Bronx, Staten Island), NYC suburbs (Nassau, Westchester), and Other big cities (Boston, Chicago, Philadelphia, Los Angeles). Group values are simple averages of their counties. Yearly figures run from September to August so that each year lines up with the law’s start date. The zip-level charts use the 110 NYC zip codes with complete data.\nThis approach has a few limits. ZORI measures asking rents for new market-rate leases, so it leaves out rent-stabilized apartments, which make up a large share of NYC housing, and it doesn’t show what current tenants pay. Zillow smooths all of these series, so month-to-month timing is approximate (McNutt et al., 2020). The metro-level charts also include suburbs and North Jersey, not just the five boroughs."
+  },
+  {
+    "objectID": "pages/project/index.html#the-big-picture",
+    "href": "pages/project/index.html#the-big-picture",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "The Big Picture",
+    "text": "The Big Picture\nData: Zillow Observed Rent Index (ZORI), Zillow Research (2026).\n\nChart 1: Rent Growth, 2022 to 2026\n\nThis chart shows how much rents rose each month compared with the same month a year earlier, for each of the four groups. In early 2022, rents in Manhattan and Brooklyn were up about 24% from a year before. That growth had already fallen below 5% by mid-2023, before the law took effect. It reached a low of about 2.5% in early 2024, then rose to about 6% and was the highest of the four groups by 2025-26. The other groups stayed between about 2.5 and 11% the whole time.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nI used lines because they make trends over time easy to read (Zacks & Tversky, 1999). The high-Airbnb group is in blue and the comparison groups are in gray, so the eye goes to the main group first (Michal & Franconeri, 2017). Each line is labeled at its end instead of in a legend (Huestegge & Philipp, 2011). Notes on the chart point to key moments like the law’s start date (Boger et al., 2021), and the y-axis range is set to fit the data (Witt, 2019)."
+  },
+  {
+    "objectID": "pages/project/index.html#did-nyc-diverge-from-similar-places",
+    "href": "pages/project/index.html#did-nyc-diverge-from-similar-places",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "Did NYC Diverge From Similar Places?",
+    "text": "Did NYC Diverge From Similar Places?\nData: Zillow Observed Rent Index (ZORI), Zillow Research (2026).\n\nChart 2: Year Before vs. Year After\n\nThis chart compares average rent growth in the year before the law with the year after. In Manhattan and Brooklyn it went from 3.1% to 3.2%, so it barely moved. Every comparison group slowed a little: Other NYC boroughs went from 6.2% to 5.5%, the suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%. The high-Airbnb areas started as the slowest-growing group and ended third of four. If the law had cooled rents, we’d expect the opposite.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nThe two values sit in aligned columns, which makes before vs. after the obvious comparison (Matlen et al., 2020; Fygenson et al., 2023). One-year windows keep the unusual 2022 rebound out of the “before” number (McNutt et al., 2020).\n\n\n\n\n\nChart 3: Rent Change Since August 2023\n\nThis chart sets every group’s rent to 100 in August 2023, the month before the law started, so each line shows how much rents changed after that point. Manhattan and Brooklyn dipped to about 97 in early 2024 and were briefly below the other groups. They caught up by late 2026 and end around 115, tied with the other NYC boroughs. Other big cities rose the least and end around 109.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nStarting every group at 100 removes the fact that NYC rents are much higher to begin with, so the chart only shows change. The starting month is stated because that choice affects how the chart reads (McNutt et al., 2020). Colors and style match Chart 1, so readers don’t have to learn the chart again (Matlen et al., 2020).\n\n\n\n\n\nChart 4: Did Rent Growth Speed Up or Slow Down?\n\nEach bar shows how much an area’s rent growth changed from the year before the law to the year after, in percentage points. No area changed by more than 4 points. Manhattan (+0.5) and Brooklyn (−0.2) both stayed close to zero. The biggest changes came from places outside Manhattan and Brooklyn: Boston slowed by 3.6 points, the Bronx by 1.9, and Philadelphia sped up by 1.0.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nAll bars start from the same baseline, which makes their lengths easy to compare (Heer & Bostock, 2010). The axis starts at zero so differences aren’t exaggerated (Pandey et al., 2015), and the bars are sorted so the ranking reads quickly (Fygenson et al., 2023)."
+  },
+  {
+    "objectID": "pages/project/index.html#inside-nyc",
+    "href": "pages/project/index.html#inside-nyc",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "Inside NYC",
+    "text": "Inside NYC\nData: Zillow Observed Rent Index (ZORI), Zillow Research (2026).\n\nChart 5: Rent Growth by Area and Year\n\nThis heatmap shows yearly rent growth for each area, and brighter cells mean faster growth. Rents rose quickly everywhere in 2021-22 (7 to 18%), and Manhattan and Brooklyn led at 18%. The big slowdown came in 2022-23, before the law: Manhattan and Brooklyn grew 3 to 4% the year before the law and 3% the year after. Later, Manhattan’s growth climbed back to 7% in 2024-25, while LA’s dropped to 1% by 2025-26.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nColor makes timing patterns across many areas easy to spot at a glance (Albers et al., 2014). The scale runs from dark to bright because growth only runs one way (Liu & Heer, 2018), and brighter means more on the dark background (Schloss et al., 2018). The exact number is printed in each cell so readers can check values (Heer & Bostock, 2010).\n\n\n\n\n\nChart 6: Spread Across NYC Zip Codes\n\nThis chart shows the typical rent growth and the range across zip codes, for the high-Airbnb boroughs and for the rest of NYC. In early 2022, high-Airbnb zips varied widely, from about 11% to 30%. By late 2023, most had settled around 3% and the range was much narrower. High-Airbnb zips grew a little slower than the rest of NYC from early 2023 through 2024, a gap that started before the law, and from 2025 on the two ranges overlap almost completely.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nShaded bands show the spread more clearly than error bars (Correll & Gleicher, 2014). Showing the range reminds non-experts that each line summarizes many zips (Padilla et al., 2015), and putting the average next to the range helps readers summarize each group accurately (Szafir et al., 2016).\n\n\n\n\n\nChart 7: Change by Zip Code, per Borough\n\nEach dot is one zip code, showing how much its rent growth changed from the year before the law to the year after, grouped by borough. Manhattan’s 43 zips sit close together near zero, so almost nothing changed. Brooklyn’s 32 zips are a little below zero, and one zip is far off at −14. The Bronx varies a lot, and with only 9 Bronx zips and 4 Staten Island zips, those results are less reliable.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nBoxplots with every dot visible show the full picture, while a bar showing only the average can mislead (Newman & Scholl, 2012; Szafir et al., 2016). Each label includes the number of zips, so readers know how much data each borough has behind it (Garcia-Retamero & Galesic, 2011)."
+  },
+  {
+    "objectID": "pages/project/index.html#ripple-effects",
+    "href": "pages/project/index.html#ripple-effects",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "Ripple Effects",
+    "text": "Ripple Effects\nData: Zillow New Listings, Zillow Observed Renter Demand Index (ZORDI), and New Renter Income Needed, Zillow Research (2026).\n\nChart 8: New For-Sale Listings per Year\n\nThis chart counts homes newly listed for sale in the New York metro each year. New listings fell from 208,000 to 149,000 before the law. After it took effect, they stayed flat at about 144,000 a year. If lots of former Airbnb owners had sold their units, we’d see a jump here, and there isn’t one.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nBars suit separate time periods like years (Zacks & Tversky, 1999). The axis starts at zero so the drop isn’t exaggerated (Pandey et al., 2015), and full-year totals remove seasonal swings (McNutt et al., 2020).\n\n\n\n\n\nChart 9: Renter Demand\n\nThis chart shows how much renter demand changed from August 2023, the month before the law, to August 2024. Demand is measured by how often people view and interact with Zillow rental listings. It fell in almost every metro, including the U.S. overall (−23%). New York fell less than most (−15%), and Chicago was the only metro where it rose (+3%). Because demand dropped almost everywhere, the likely cause is something broad, like a change in Zillow’s traffic or the national market, not the NYC law.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nPlacing every metro’s dot on the same scale makes the values easy to compare (Heer & Bostock, 2010). The U.S. total is included as a benchmark so New York isn’t judged alone (Xiong et al., 2020).\n\n\n\n\n\nChart 10: Income Needed to Rent\n\nThis chart shows how much a household needs to earn to spend less than 30% of its income on the typical rent, before and after the law. New York requires the highest income of any metro shown, about $120,000 in August 2023 and $125,000 a year later. It also had the biggest increase, $4,500 in a single year. Boston was close behind at +$4,000, and the U.S. overall rose $2,100.\n\n\n\n\n\n\nNoteDesign choices\n\n\n\n\n\nPutting both values on one row makes the change easy to see (Matlen et al., 2020). I showed the result as income because general readers understand dollars more easily than an index (Nobre et al., 2024)."
+  },
+  {
+    "objectID": "pages/project/index.html#summary",
+    "href": "pages/project/index.html#summary",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "Summary",
+    "text": "Summary\nThe goal of this project was to see whether NYC’s short-term rental law lowered rents where Airbnb was most common. Based on Zillow data, the answer so far is no. Rent growth in Manhattan and Brooklyn had already cooled sharply before the law started, then stayed about the same in the year after, while every comparison group slowed slightly. By 2025-26, the high-Airbnb areas had the fastest rent growth of the four groups. Zip-level data points the same way: the high-Airbnb zips were already growing a bit slower than the rest of the city before the law, with no clear extra drop after enforcement. There was also no wave of former rentals going up for sale, and New York’s affordability got worse, with the income needed to rent rising more there than in any other metro shown.\nThese results don’t mean the law did nothing. ZORI leaves out rent-stabilized units and what current tenants pay, smoothing blurs exact timing, and the number of units returned to the market may simply be too small to show up in citywide rent trends. Other forces, like interest rates and the post-pandemic rebound, likely swamp any effect from the law. Because these charts are descriptive, they show patterns, not cause and effect. Still, if the law was meant to make renting noticeably more affordable, that hasn’t shown up in the data yet."
+  },
+  {
+    "objectID": "pages/project/index.html#data-sources",
+    "href": "pages/project/index.html#data-sources",
+    "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
+    "section": "Data Sources",
+    "text": "Data Sources\n\nZillow Research. (2026). Zillow Observed Rent Index (ZORI), All Homes Plus Multifamily, smoothed [County and ZIP code data]. Retrieved December 2026 from https://www.zillow.com/research/data/\nZillow Research. (2026). New Listings, all homes, smoothed [Metro data]. Retrieved December 2026 from https://www.zillow.com/research/data/\nZillow Research. (2026). Zillow Observed Renter Demand Index (ZORDI) [Metro data]. Retrieved December 2026 from https://www.zillow.com/research/data/\nZillow Research. (2026). New Renter Income Needed [Metro data]. Retrieved December 2026 from https://www.zillow.com/research/data/\nNYC Office of Special Enforcement. (2023). Short-term rental registration (Local Law 18 of 2022)"
   },
   {
     "objectID": "pages/project/index.html#references",
     "href": "pages/project/index.html#references",
     "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
     "section": "References",
-    "text": "References\nYOUR CITATIONS HERE"
+    "text": "References\n\nAlbers, D., Correll, M., & Gleicher, M. (2014). Task-driven evaluation of aggregation in time series visualization. Proceedings of CHI.\nBoger, T., Most, S. B., & Franconeri, S. L. (2021). Jurassic Mark: Inattentional blindness for a datasaurus reveals that visualizations are explored, not seen. IEEE VIS.\nCorrell, M., & Gleicher, M. (2014). Error bars considered harmful: Exploring alternate encodings for mean and error. IEEE Transactions on Visualization and Computer Graphics.\nFygenson, R., Franconeri, S., & Bertini, E. (2023). The arrangement of marks impacts afforded messages: Ordering, partitioning, spacing, and coloring in bar charts. IEEE Transactions on Visualization and Computer Graphics.\nGarcia-Retamero, R., & Galesic, M. (2011). Using plausible group sizes to communicate information about medical risks. Patient Education and Counseling.\nHeer, J., & Bostock, M. (2010). Crowdsourcing graphical perception: Using Mechanical Turk to assess visualization design. Proceedings of CHI.\nHuestegge, L., & Philipp, A. M. (2011). Effects of spatial compatibility on integration processes in graph comprehension. Attention, Perception, & Psychophysics.\nLiu, Y., & Heer, J. (2018). Somewhere over the rainbow: An empirical assessment of quantitative colormaps. Proceedings of CHI.\nMatlen, B. J., Gentner, D., & Franconeri, S. L. (2020). Spatial alignment facilitates visual comparison. Journal of Experimental Child Psychology.\nMcNutt, A., Kindlmann, G., & Correll, M. (2020). Surfacing visualization mirages. Proceedings of CHI.\nMichal, A. L., & Franconeri, S. L. (2017). Visual routines are associated with specific graph interpretations. Cognitive Research: Principles and Implications.\nNewman, G. E., & Scholl, B. J. (2012). Bar graphs depicting averages are perceptually misinterpreted: The within-the-bar bias. Psychonomic Bulletin & Review.\nNobre, C., et al. (2024). Reading between the pixels: Investigating the barriers to visualization literacy. Proceedings of CHI.\nPadilla, L., et al. (2015). The influence of different graphical displays on nonexpert decision making under uncertainty. Journal of Experimental Psychology: Applied.\nPandey, A. V., Rall, K., Satterthwaite, M. L., Nov, O., & Bertini, E. (2015). How deceptive are deceptive visualizations? Proceedings of CHI.\nSchloss, K. B., Gramazio, C. C., Silverman, A. T., Parker, M. L., & Wang, A. S. (2018). Mapping color to meaning in colormap data visualizations. IEEE Transactions on Visualization and Computer Graphics.\nSzafir, D. A., Haroz, S., Gleicher, M., & Franconeri, S. L. (2016). Four types of ensemble coding in data visualizations. Journal of Vision.\nWitt, J. K. (2019). Graph construction: An empirical investigation on setting the range of the y-axis. Meta-Psychology.\nXiong, C., van Weelden, L., & Franconeri, S. (2020). The curse of knowledge in visual data communication. IEEE Transactions on Visualization and Computer Graphics.\nZacks, J., & Tversky, B. (1999). Bars and lines: A study of graphic communication. Memory & Cognition."
   },
   {
     "objectID": "pages/project/index.html#integrity-statement",
     "href": "pages/project/index.html#integrity-statement",
     "title": "Did NYC’s Airbnb Crackdown Lower Rents?",
     "section": "Integrity Statement",
-    "text": "Integrity Statement\nYOUR STATEMENT HERE"
+    "text": "Integrity Statement\nI only used AI for graphs and design choices. I was able to analyse and do the writeups myself."
   },
   {
     "objectID": "about.html",
