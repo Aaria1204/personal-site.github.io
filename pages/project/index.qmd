@@ -51,12 +51,9 @@ context      <- "grey55"
 after_color  <- "#009E73"
 before_color <- "grey60"
 
-group_levels <- c("High-Airbnb NYC", "Other NYC boroughs", "NYC suburbs", "Other big cities")
-group_colors <- c("Manhattan and Brooklyn" = highlight,
-                  "Other NYC boroughs"     = "#E69F00",
-                  "NYC suburbs"            = "#CC79A7",
-                  "Other big cities"       = "grey65")
-zip_colors   <- c("High-Airbnb NYC" = highlight, "Other NYC boroughs" = "grey65")
+group_levels <- c("Manhattan and Brooklyn", "Other NYC boroughs", "NYC suburbs", "Other big cities")
+group_colors <- setNames(c(highlight, "#E69F00", "#CC79A7", "grey65"), group_levels)
+zip_colors   <- setNames(c(highlight, "grey65"), group_levels[1:2])
 
 # ---- save every plot at the same size ----
 save_fig <- function(p, file) {
@@ -118,7 +115,7 @@ county_labels <- c(
   "Los Angeles County" = "Los Angeles"
 )
 area_group <- c(
-  "Manhattan" = "High-Airbnb NYC", "Brooklyn" = "High-Airbnb NYC",
+  "Manhattan" = "Manhattan and Brooklyn", "Brooklyn" = "Manhattan and Brooklyn",
   "Queens" = "Other NYC boroughs", "Bronx" = "Other NYC boroughs",
   "Staten Island" = "Other NYC boroughs",
   "Nassau" = "NYC suburbs", "Westchester" = "NYC suburbs",
