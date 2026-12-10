@@ -81,21 +81,21 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "2023 - Dec 2026 Claremont McKenna College\nB.A. in Economics and Data Science · Robert Day Scholar"
+    "text": "Claremont McKenna College\nB.A. in Economics and Data Science · Robert Day Scholar"
   },
   {
     "objectID": "about.html#education",
     "href": "about.html#education",
     "title": "About",
     "section": "",
-    "text": "2023 - Dec 2026 Claremont McKenna College\nB.A. in Economics and Data Science · Robert Day Scholar"
+    "text": "Claremont McKenna College\nB.A. in Economics and Data Science · Robert Day Scholar"
   },
   {
     "objectID": "about.html#experience",
     "href": "about.html#experience",
     "title": "About",
     "section": "Experience",
-    "text": "Experience\n\nDATES 5 Squirrel\nCo-founder\n\n\nDATES Girls Into Venture Capital, CMC Chapter\nCo-founder\n\n\nDATES March Capital\nData & CRM Management Intern\n\n\nDATES Financial Economics Institute\nResearch Assistant\n\n\nDATES Atom Privé\nSummer Intern\n\nDownload my resume"
+    "text": "Experience\n\n5 Squirrel\nCo-founder\n\n\nGirls Into Venture Capital, CMC Chapter\nCo-founder\n\n\nMarch Capital\nData & CRM Management Intern\n\n\nFinancial Economics Institute\nResearch Assistant\n\n\nAtom Privé\nSummer Intern"
   },
   {
     "objectID": "index.html",
@@ -114,15 +114,8 @@
   {
     "objectID": "now.html",
     "href": "now.html",
-    "title": "This is my now.qmd page title",
+    "title": "Now",
     "section": "",
-    "text": "This is a Quarto website."
-  },
-  {
-    "objectID": "now.html#this-is-a-header",
-    "href": "now.html#this-is-a-header",
-    "title": "This is my now.qmd page title",
-    "section": "This is a header",
-    "text": "This is a header\nWith content …\n\nAnd a sub-header\nAnd more content …\nMy Now page\nMy Project page\nGo back home"
+    "text": "Please find my personal portfolio here!\nwww.aariachandwani.com"
   }
 ]

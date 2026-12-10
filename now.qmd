@@ -1,20 +1,7 @@
 ---
-title: "This is my now.qmd page title"
+title: "Now"
 ---
 
-This is a Quarto website.
+Please find my personal portfolio here!
 
-## This is a header
-
-With content ... 
-
-### And a sub-header 
-
-And more content ... 
-
-
-[My Now page](now.qmd)
-
-[My Project page](pages/project/index.qmd)
-
-[Go back home](index.qmd)
+[www.aariachandwani.com](https://www.aariachandwani.com)

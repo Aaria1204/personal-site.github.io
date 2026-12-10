@@ -5,7 +5,6 @@ title: "About"
 ## Education
 
 ::: {.entry}
-[2023 - Dec 2026]{.date}
 **Claremont McKenna College**  
 [B.A. in Economics and Data Science · Robert Day Scholar]{.role}
 :::
@@ -13,33 +12,26 @@ title: "About"
 ## Experience
 
 ::: {.entry}
-[DATES]{.date}
 **5 Squirrel**  
 [Co-founder]{.role}
 :::
 
 ::: {.entry}
-[DATES]{.date}
 **Girls Into Venture Capital, CMC Chapter**  
 [Co-founder]{.role}
 :::
 
 ::: {.entry}
-[DATES]{.date}
 **March Capital**  
 [Data & CRM Management Intern]{.role}
 :::
 
 ::: {.entry}
-[DATES]{.date}
 **Financial Economics Institute**  
 [Research Assistant]{.role}
 :::
 
 ::: {.entry}
-[DATES]{.date}
 **Atom Privé**  
 [Summer Intern]{.role}
 :::
-
-[Download my resume](https://drive.google.com/file/d/1v6TFen_plHO8pnZx_78m7mSHddvMGGh-/view){.btn .btn-outline-primary}
