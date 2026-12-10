@@ -52,10 +52,10 @@ after_color  <- "#009E73"
 before_color <- "grey60"
 
 group_levels <- c("High-Airbnb NYC", "Other NYC boroughs", "NYC suburbs", "Other big cities")
-group_colors <- c("High-Airbnb NYC"    = highlight,
-                  "Other NYC boroughs" = context,
-                  "NYC suburbs"        = context,
-                  "Other big cities"   = context)
+group_colors <- c("Manhattan and Brooklyn" = highlight,
+                  "Other NYC boroughs"     = "#E69F00",
+                  "NYC suburbs"            = "#CC79A7",
+                  "Other big cities"       = "grey65")
 zip_colors   <- c("High-Airbnb NYC" = highlight, "Other NYC boroughs" = "grey65")
 
 # ---- save every plot at the same size ----
