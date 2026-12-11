@@ -181,7 +181,7 @@ zips <- zori_zip |>
   mutate(zip     = sprintf("%05d", as.integer(RegionName)),
          borough = unname(boro_map[CountyName]),
          group   = if_else(borough %in% c("Manhattan", "Brooklyn"),
-                           "High-Airbnb NYC", "Other NYC boroughs"))
+                           "Manhattan and Brooklyn", "Other NYC boroughs"))
 
 zip_change <- zips |>
   group_by(zip, borough, group) |>
@@ -201,7 +201,7 @@ In September 2023, New York City started enforcing Local Law 18, which requires 
 
 ## Data and Methods
 
-All data comes from Zillow Research (2026). Rents come from the Zillow Observed Rent Index (ZORI), which tracks typical asking rents for market-rate listings at the county and zip code level. Charts 8 to 10 use Zillow's metro-level data on new for-sale listings, renter demand (ZORDI), and the income needed to afford the typical rent. Counties are grouped into four categories: High-Airbnb NYC (Manhattan, Brooklyn), Other NYC boroughs (Queens, Bronx, Staten Island), NYC suburbs (Nassau, Westchester), and Other big cities (Boston, Chicago, Philadelphia, Los Angeles). Group values are simple averages of their counties. Yearly figures run from September to August so that each year lines up with the law's start date. The zip-level charts use the 110 NYC zip codes with complete data.
+All data comes from Zillow Research (2026). Rents come from the Zillow Observed Rent Index (ZORI), which tracks typical asking rents for market-rate listings at the county and zip code level. Charts 8 to 10 use Zillow's metro-level data on new for-sale listings, renter demand (ZORDI), and the income needed to afford the typical rent. Counties are grouped into four categories: Manhattan and Brooklyn (Manhattan, Brooklyn), Other NYC boroughs (Queens, Bronx, Staten Island), NYC suburbs (Nassau, Westchester), and Other big cities (Boston, Chicago, Philadelphia, Los Angeles). Group values are simple averages of their counties. Yearly figures run from September to August so that each year lines up with the law's start date. The zip-level charts use the 110 NYC zip codes with complete data.
 
 This approach has a few limits. ZORI measures asking rents for new market-rate leases, so it leaves out rent-stabilized apartments, which make up a large share of NYC housing, and it doesn't show what current tenants pay. Zillow smooths all of these series, so month-to-month timing is approximate (McNutt et al., 2020). The metro-level charts also include suburbs and North Jersey, not just the five boroughs.
 
@@ -219,14 +219,14 @@ d <- add_yoy(county, "area") |>
   group_by(group, date) |>
   summarise(yoy = mean(yoy), .groups = "drop")
 
-peak <- d |> filter(group == "High-Airbnb NYC") |> slice_max(yoy, n = 1)
+peak <- d |> filter(group == "Manhattan and Brooklyn") |> slice_max(yoy, n = 1)
 
 p <- d |>
   ggplot(aes(x = date, y = yoy, group = group, color = group)) +
   law_layers(label_y = max(d$yoy)) +
   geom_hline(yintercept = 0, color = "grey40", linewidth = 0.3) +
-  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
-  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  geom_line(data = ~ filter(.x, group != "Manhattan and Brooklyn"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "Manhattan and Brooklyn"), linewidth = 1) +
   annotate("text", x = peak$date + 75, y = peak$yoy + 0.5, label = "2022 peak",
            hjust = 0, size = 3.3, color = muted_col) +
   scale_color_manual(values = group_colors) +
@@ -241,7 +241,7 @@ p <- d |>
 save_fig(p, "01-rent-growth.png")
 ```
 
-![](/pages/project/figs/01-rent-growth.png){width=80% fig-alt="Line chart of year-over-year rent growth from 2022 to 2026 for four groups: high-Airbnb NYC (Manhattan and Brooklyn), other NYC boroughs, NYC suburbs, and other big cities. High-Airbnb NYC growth peaks near 24% in early 2022, falls below 5% by mid-2023 before Local Law 18 took effect in September 2023, then rises to about 6%, the highest of the four groups by 2026. The other groups stay between about 2.5% and 11%."}
+![](/pages/project/figs/01-rent-growth.png){width=80% fig-alt="Line chart of year-over-year rent growth from 2022 to 2026 for four groups: Manhattan and Brooklyn, other NYC boroughs, NYC suburbs, and other big cities. Manhattan and Brooklyn growth peaks near 24% in early 2022, falls below 5% by mid-2023 before Local Law 18 took effect in September 2023, then rises to about 6%, the highest of the four groups by 2026. The other groups stay between about 2.5% and 11%."}
 
 This chart shows how much rents rose each month compared with the same month a year earlier, for each of the four groups. In early 2022, rents in Manhattan and Brooklyn were up about 24% from a year before. That growth had already fallen below 5% by mid-2023, before the law took effect. It reached a low of about 2.5% in early 2024, then rose to about 6% and was the highest of the four groups by 2025-26. The other groups stayed between about 2.5 and 11% the whole time.
 
@@ -268,8 +268,8 @@ lab_l <- d |> filter(x == 1) |> mutate(y = spread(growth, gap))
 
 p <- d |>
   ggplot(aes(x = x, y = growth, group = group, color = group)) +
-  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
-  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  geom_line(data = ~ filter(.x, group != "Manhattan and Brooklyn"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "Manhattan and Brooklyn"), linewidth = 1) +
   geom_point(size = 2) +
   geom_text(data = lab_r,
             aes(x = 2.06, y = y, label = paste0(sprintf("%.1f%%", growth), "   ", group)),
@@ -286,7 +286,7 @@ p <- d |>
 save_fig(p, "02-before-after.png")
 ```
 
-![](/pages/project/figs/02-before-after.png){width=80% fig-alt="Slope chart comparing average rent growth in the year before Local Law 18 (September 2022 to August 2023) and the year after (September 2023 to August 2024) for four groups. High-Airbnb NYC barely changes, from 3.1% to 3.2%, while other NYC boroughs fall from 6.2% to 5.5%, NYC suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%."}
+![](/pages/project/figs/02-before-after.png){width=80% fig-alt="Slope chart comparing average rent growth in the year before Local Law 18 (September 2022 to August 2023) and the year after (September 2023 to August 2024) for four groups. Manhattan and Brooklyn barely changes, from 3.1% to 3.2%, while other NYC boroughs fall from 6.2% to 5.5%, NYC suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%."}
 
 This chart compares average rent growth in the year before the law with the year after. In Manhattan and Brooklyn it went from 3.1% to 3.2%, so it barely moved. Every comparison group slowed a little: Other NYC boroughs went from 6.2% to 5.5%, the suburbs from 3.9% to 3.4%, and other big cities from 4.0% to 3.0%. The high-Airbnb areas started as the slowest-growing group and ended third of four. If the law had cooled rents, we'd expect the opposite.
 
@@ -311,8 +311,8 @@ p <- d |>
   ggplot(aes(x = date, y = index, group = group, color = group)) +
   law_layers(label_y = min(d$index), vjust = 0) +
   geom_hline(yintercept = 100, color = "grey40", linewidth = 0.3) +
-  geom_line(data = ~ filter(.x, group != "High-Airbnb NYC"), linewidth = 0.5) +
-  geom_line(data = ~ filter(.x, group == "High-Airbnb NYC"), linewidth = 1) +
+  geom_line(data = ~ filter(.x, group != "Manhattan and Brooklyn"), linewidth = 0.5) +
+  geom_line(data = ~ filter(.x, group == "Manhattan and Brooklyn"), linewidth = 1) +
   scale_color_manual(values = group_colors) +
   labs(title = "Rent change since August 2023",
        subtitle = "100 = each group's rent in August 2023, the month before the law",
@@ -324,7 +324,7 @@ p <- d |>
 save_fig(p, "03-rent-index.png")
 ```
 
-![](/pages/project/figs/03-rent-index.png){width=80% fig-alt="Line chart of rent for four groups, indexed so each equals 100 in August 2023, the month before Local Law 18. High-Airbnb NYC dips to about 97 in early 2024, below the other groups, then catches up by late 2026 to about 115, tied with other NYC boroughs. Other big cities rise the least, to about 109."}
+![](/pages/project/figs/03-rent-index.png){width=80% fig-alt="Line chart of rent for four groups, indexed so each equals 100 in August 2023, the month before Local Law 18. Manhattan and Brooklyn dips to about 97 in early 2024, below the other groups, then catches up by late 2026 to about 115, tied with other NYC boroughs. Other big cities rise the least, to about 109."}
 
 This chart sets every group's rent to 100 in August 2023, the month before the law started, so each line shows how much rents changed after that point. Manhattan and Brooklyn dipped to about 97 in early 2024 and were briefly below the other groups. They caught up by late 2026 and end around 115, tied with the other NYC boroughs. Other big cities rose the least and end around 109.
 
